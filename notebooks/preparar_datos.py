@@ -5,7 +5,9 @@ cachés de localizacion/datos/ (no versionadas) y escribe CSV y JSON chicos.
 
     yeast6_1_media_ventana.csv   media de los cuadros 0-9 en la ventana de 96 px de la red
                                  (localizacion/datos/yeast6_1/media_ventana.npy, ADU)
-    yeast6_1_clasico.csv         par clasico real / reflejo de los cuadros 0-9 (clasico.csv)
+    yeast6_1_clasico.csv         par clasico real / reflejo de los 100 cuadros (clasico.csv)
+    yeast6_1_trayectoria.csv     x, y de la red y z triangulada (beta 45) del pipeline y del par clasico, con
+                                 los atipicos en z del analisis y en x, y (mismo criterio, ver yeast())
     yeast6_1_geometria.json      origen de la ventana y tamano de pixel (geometria.json)
     triangulacion_ejemplo.csv    los puntos de la pista graficada (puntos.csv de tracking_3d)
     triangulacion_ejemplo.json   como se eligio: la pista con D = 0.2 cuya mejora de RMSE z
@@ -13,7 +15,8 @@ cachés de localizacion/datos/ (no versionadas) y escribe CSV y JSON chicos.
                                  esta mas cerca de la mediana de todas las pistas emparejadas
     pistas_video108.csv          el video 108 (muestra base 8, D = 0.2) vuelto a enlazar con el
                                  LAP de tracking_3d (costo normalizado 2 sigma^2 + 2 D dt, huecos
-                                 <= 10, umbral 0.4, pistas >= 8), con la particula GT mayoritaria
+                                 <= 10, umbral 0.4, pistas >= 8), con la particula GT mayoritaria y la
+                                 z triangulada de tracking_3d (puntos.csv) donde hay par
     gt_video108.csv              GT evaluable del mismo video
     video108.json                parametros del reenlace (D, pixel, costo, huecos, umbral, largo, sigmas)
 
@@ -38,10 +41,24 @@ MIN_TRI = 10                # cuadros bien emparejados minimos para que una pist
 
 
 def yeast():
+    g = json.loads((CACHE_Y / "geometria.json").read_text())
     img = np.load(CACHE_Y / "media_ventana.npy")
     pd.DataFrame(img).to_csv(SALIDA / "yeast6_1_media_ventana.csv", index=False, float_format="%.2f")
-    pd.read_csv(CACHE_Y / "clasico.csv").iloc[:10].to_csv(SALIDA / "yeast6_1_clasico.csv", index=False)
-    g = json.loads((CACHE_Y / "geometria.json").read_text())
+    cl = pd.read_csv(CACHE_Y / "clasico.csv")
+    cl.to_csv(SALIDA / "yeast6_1_clasico.csv", index=False)
+    # trayectoria 3D: x, y de la red y z triangulada (beta 45) del pipeline final y del par clasico, de
+    # figuras/tracking_yeast6_1/tracking_yeast6_1_por_cuadro.csv. La mascara de atipicos en x, y no se guardo en el
+    # analisis: se le aplica a las x, y guardadas el mismo criterio (tracking_yeast6_1.atipicos, mediana movil de 9
+    # cuadros, k = 3), que el pipeline usaba para medir el D lateral del enlace.
+    import tracking_yeast6_1 as ty
+    px = float(g["px"])
+    pc = pd.read_csv(RAIZ / "figuras" / "tracking_yeast6_1" / "tracking_yeast6_1_por_cuadro.csv")
+    at_xy = ty.atipicos(pc.x_px_final.to_numpy() * px)[0] | ty.atipicos(pc.y_px_final.to_numpy() * px)[0]
+    lejos_cl = np.hypot(pc.x_tri_px_final - cl.x_real, pc.y_tri_px_final - cl.y_real).to_numpy() > 3.0
+    pd.DataFrame(dict(frame=pc.frame, x_tri_px=pc.x_tri_px_final, y_tri_px=pc.y_tri_px_final, z_nm=pc.z_final_b45_nm,
+                      atipico_z=pc.atipico_final_b45, atipico_xy=at_xy, real_a_mas_de_3px_del_clasico=lejos_cl,
+                      x_clasico_px=cl.x_real, y_clasico_px=cl.y_real, z_clasico_nm=pc.z_clasico_b45_nm,
+                      atipico_z_clasico=pc.atipico_clasico_b45)).to_csv(SALIDA / "yeast6_1_trayectoria.csv", index=False)
     (SALIDA / "yeast6_1_geometria.json").write_text(json.dumps(
         {k: g[k] for k in ("px", "ventana_x0", "ventana_y0", "ventana")}, indent=1))
 
@@ -99,7 +116,15 @@ def reenlazar():
     pid = t3.asociar_gt(det, gt_v, "x_px", "y_px", t3.R_XY, px)
     may = t3.mayoria(pista, pid)
     det = det.assign(pista=pista, particula_mayoritaria=[may[int(k)] for k in pista])
-    det[["video_id", "frame", "x_px", "y_px", "z_nm", "conf", "pista", "particula_mayoritaria"]].to_csv(
+    # z triangulada (beta verdadero) de tracking_3d: puntos.csv tiene, por deteccion asociada a una particula GT, la
+    # pista y los errores; z_tri = z_gt + e_tri_verdadero. Se une por (cuadro, pista) y se verifica con la z de la red.
+    p = pd.read_csv(t3.CRUDOS / "puntos.csv")
+    p = p[p.video_id == VIDEO][["frame", "pista", "z_gt", "e_red", "e_tri_verdadero"]]
+    det = det.merge(p, on=["frame", "pista"], how="left")
+    con = det.z_gt.notna()
+    assert np.allclose(det.z_nm[con], (det.z_gt + det.e_red)[con], atol=1e-3), "las pistas no coinciden con tracking_3d"
+    det["z_tri_nm"] = det.z_gt + det.e_tri_verdadero
+    det[["video_id", "frame", "x_px", "y_px", "z_nm", "z_tri_nm", "conf", "pista", "particula_mayoritaria"]].to_csv(
         SALIDA / "pistas_video108.csv", index=False)
     gt_v[["video_id", "frame", "particle_id", "x_px", "y_px", "z_nm"]].to_csv(SALIDA / "gt_video108.csv", index=False)
     (SALIDA / "video108.json").write_text(json.dumps(dict(video_id=VIDEO, D_um2_s=D, px_nm=px, costo=mejor.costo,
