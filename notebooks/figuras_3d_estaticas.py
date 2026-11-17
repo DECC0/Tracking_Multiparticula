@@ -5,7 +5,7 @@ Lee solo notebooks/datos/ (ver preparar_datos.py) y escribe en notebooks/figuras
     fig_trayectorias_3d_simulacion.png   video 108 (D = 0.2): tres partículas, verdadera (línea) frente a estimada
                                          (rellenos: z triangulada; huecos: z de la red)
     fig_trayectoria_3d_yeast6_1.png      Yeast6_1: pipeline (x, y de la red, z triangulada con 45°) coloreado por
-                                         tiempo (claro al inicio, oscuro al final) frente al par clásico, con los
+                                         tiempo (claro al inicio, oscuro al final) frente a la referencia clásica, con los
                                          cuadros atípicos en x, y y el inicio y el fin marcados
 
 Uso:
@@ -95,7 +95,7 @@ def yeast():
     fig = plt.figure(figsize=(7.8, 6.6))
     ax = fig.add_subplot(projection="3d")
     lo, hi = caja_3d(ax, np.r_[P, C])
-    ax.plot(*C.T, "-", color="#8a8984", lw=0.9, label="par clásico (referencia)")
+    ax.plot(*C.T, "-", color="#8a8984", lw=0.9, label="referencia clásica")
     lc = Line3DCollection(np.stack([P[:-1], P[1:]], 1), cmap=CMAP_T, lw=2.2)
     lc.set_array(tt[:-1]); lc.set_clim(0, 10)
     ax.add_collection3d(lc)
