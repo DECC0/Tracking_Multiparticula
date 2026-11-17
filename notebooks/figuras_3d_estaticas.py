@@ -5,7 +5,8 @@ Lee solo notebooks/datos/ (ver preparar_datos.py) y escribe en notebooks/figuras
     fig_trayectorias_3d_simulacion.png   video 108 (D = 0.2): tres partículas, verdadera (línea) frente a estimada
                                          (rellenos: z triangulada; huecos: z de la red)
     fig_trayectoria_3d_yeast6_1.png      Yeast6_1: pipeline (x, y de la red, z triangulada con 45°) coloreado por
-                                         tiempo frente al par clásico, con los cuadros atípicos en x, y
+                                         tiempo (claro al inicio, oscuro al final) frente al par clásico, con los
+                                         cuadros atípicos en x, y y el inicio y el fin marcados
 
 Uso:
     ~/miniforge3/envs/tesis/bin/python notebooks/figuras_3d_estaticas.py
@@ -18,12 +19,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.colors import ListedColormap  # noqa: E402
 from mpl_toolkits.mplot3d.art3d import Line3DCollection  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 DATOS, SALIDA = AQUI / "datos", AQUI / "figuras"
 AZUL, NARANJA, VERDE, GRIS = "#2a78d6", "#eb6834", "#1baf7a", "#52514e"
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "legend.frameon": False})
+CMAP_T = ListedColormap(plt.get_cmap("Blues")(np.linspace(0.3, 1.0, 256)))   # tiempo: claro (inicio) -> oscuro (fin)
+DT_S = 0.1                                                                   # s por cuadro (10 Hz)
 
 
 def caja_3d(ax, P, margen=0.08):
@@ -85,22 +89,28 @@ def yeast():
     ok = t.x_tri_px.notna() & t.z_nm.notna() & ~t.atipico_z.astype(bool)
     q = t[ok]
     P = np.c_[(q.x_tri_px - xc) * px, (q.y_tri_px - yc) * px, q.z_nm / 1000]
+    tt = q.frame.to_numpy() * DT_S
     okc = t.z_clasico_nm.notna() & ~t.atipico_z_clasico.astype(bool)
     C = np.c_[(t.x_clasico_px[okc] - xc) * px, (t.y_clasico_px[okc] - yc) * px, t.z_clasico_nm[okc] / 1000]
-    fig = plt.figure(figsize=(7.8, 6.4))
+    fig = plt.figure(figsize=(7.8, 6.6))
     ax = fig.add_subplot(projection="3d")
     lo, hi = caja_3d(ax, np.r_[P, C])
-    ax.plot(*C.T, "-", color="#8a8984", lw=0.9, label="par clásico")
-    lc = Line3DCollection(np.stack([P[:-1], P[1:]], 1), cmap="viridis", lw=2.2)
-    lc.set_array(q.frame.to_numpy()[:-1].astype(float))
+    ax.plot(*C.T, "-", color="#8a8984", lw=0.9, label="par clásico (referencia)")
+    lc = Line3DCollection(np.stack([P[:-1], P[1:]], 1), cmap=CMAP_T, lw=2.2)
+    lc.set_array(tt[:-1]); lc.set_clim(0, 10)
     ax.add_collection3d(lc)
-    sombras(ax, *P.T, lo, hi, color=AZUL, lw=0.7, alpha=0.25)
+    sombras(ax, *P.T, lo, hi, color="#8a8984", lw=0.6, alpha=0.3)
     an = q.atipico_xy.astype(bool).to_numpy()
     ax.scatter(*P[an].T, marker="x", color="#d62a4a", s=30, depthshade=False, label="x, y atípico")
-    ax.plot([], [], "-", color=AZUL, lw=2.2, label="pipeline, red + reflejo (color = tiempo)")
+    for k, texto in ((0, f"inicio ({tt[0]:.0f} s)"), (-1, f"fin ({tt[-1]:.1f} s)")):
+        ax.scatter(*P[k], s=60, color=CMAP_T(tt[k] / 10), edgecolor="#1f1f1d", depthshade=False, zorder=5)
+        ax.text(*(P[k] + np.array([0, 0, 0.14])), texto, fontsize=8, ha="center", zorder=10,
+                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
+    ax.plot([], [], "-", color=CMAP_T(0.6), lw=2.2, label="partícula real, pipeline (color = tiempo)")
     ax.view_init(elev=8, azim=-35)
-    ax.set_xlabel("x [µm]"); ax.set_ylabel("y [µm]"); ax.set_zlabel("z [µm]")
-    fig.colorbar(lc, ax=ax, orientation="horizontal", shrink=0.45, pad=0.04, aspect=30, label="cuadro (10 Hz)")
+    ax.set_xlabel("x [µm]"); ax.set_ylabel("y [µm]"); ax.set_zlabel("z [µm] (+ hacia el objetivo)")
+    cb = fig.colorbar(lc, ax=ax, orientation="horizontal", shrink=0.45, pad=0.04, aspect=30)
+    cb.set_label("tiempo [s]"); cb.set_ticks(range(0, 11, 2))
     ax.legend(loc="upper left", fontsize=8); ax.set_title("Yeast6_1 en 3D (ángulo del espejo 45°)")
     fig.savefig(SALIDA / "fig_trayectoria_3d_yeast6_1.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
