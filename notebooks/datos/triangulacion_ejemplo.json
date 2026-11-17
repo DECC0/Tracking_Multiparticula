@@ -1,0 +1,16 @@
+{
+ "criterio": "pista con D = 0.2 cuya mejora de RMSE z (red - triangulada, beta verdadero, cuadros bien emparejados) esta mas cerca de la mediana de todas las pistas emparejadas (>= 10 cuadros bien emparejados, todos los D)",
+ "pistas_emparejadas": 638,
+ "mediana_mejora_nm": 44.70558549928111,
+ "p25_mejora_nm": 7.394219388096445,
+ "p75_mejora_nm": 88.33567883618075,
+ "mediana_mejora_todos_los_cuadros_nm": 9.08262301411412,
+ "p25_mejora_todos_los_cuadros_nm": -102.40951328688905,
+ "video_id": 129,
+ "pista": 4,
+ "cuadros_correctos": 35,
+ "cuadros_tri": 37,
+ "rmse_red_nm": 111.91893724528177,
+ "rmse_tri_nm": 67.20609598751221,
+ "mejora_nm": 44.712841257769554
+}
