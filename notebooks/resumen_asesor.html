@@ -7911,7 +7911,7 @@ a.anchor-link {
 <p><strong>Proyecto de grado (Uniandes):</strong> localización y seguimiento 3D de partículas en levaduras con un espejo inclinado.</p>
 <ul>
 <li><strong>Fecha del resumen:</strong> 2026-11-17</li>
-<li><strong>Versión del código:</strong> <code>v1.0-tesis</code> (commit <code>062d6ea</code>, rama <code>espejo</code>)</li>
+<li><strong>Versión del código:</strong> <code>v1.0-tesis-1-g886548e</code> (commit <code>886548e</code>, rama <code>espejo</code>)</li>
 <li><strong>Resultados escritos:</strong> <code>resultados/</code> (un documento por análisis); figuras y CSV en <code>figuras/&lt;análisis&gt;/</code>.</li>
 </ul>
 </div>
@@ -8857,12 +8857,16 @@ a.anchor-link {
 <span class="n">l</span> <span class="o">=</span> <span class="n">l</span><span class="p">[(</span><span class="n">l</span><span class="o">.</span><span class="n">entrada</span> <span class="o">==</span> <span class="s2">"red_3d"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">por</span> <span class="o">==</span> <span class="s2">"D"</span><span class="p">)]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">D</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="o">.</span><span class="n">valor</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"D"</span><span class="p">)</span>
 <span class="n">tab</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"JSC"</span><span class="p">:</span> <span class="p">[</span><span class="n">ic</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">jsc</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">jsc_lo</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">jsc_hi</span><span class="p">)],</span>
                     <span class="s2">"cambios de identidad / pista"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">idsw_por_pista</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">),</span>
-                    <span class="s2">"error de D lateral (mediana)"</span><span class="p">:</span> <span class="n">l</span><span class="o">.</span><span class="n">err_D_lat_rel</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.0%}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">),</span>
+                    <span class="s2">"error de D lateral (mediana)¹ [mitad de prueba, linea_base_clasica]"</span><span class="p">:</span> <span class="n">l</span><span class="o">.</span><span class="n">err_D_lat_rel</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.0%}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">),</span>
                     <span class="s2">"error de D 3D (mediana)"</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">err3_rel</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.0%}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">),</span>
                     <span class="s2">"error de D_z, z de la red (mediana)"</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">errz_rel</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.0%}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)},</span>
                    <span class="n">index</span><span class="o">=</span><span class="n">m</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
 <span class="n">tab</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"D [µm²/s]"</span>
 <span class="n">display</span><span class="p">(</span><span class="n">tab</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span>
+    <span class="s2">"¹ El error de D lateral sale de `figuras/linea_base_clasica/linea_base_clasica_tracking.csv` (entrada `red_3d`), "</span>
+    <span class="s2">"calculado solo sobre la **mitad de prueba** (muestras base 25–49, 100 videos). Las demás columnas son de "</span>
+    <span class="s2">"`figuras/tracking_3d/` y usan los **200 videos**, así que esa columna no se compara punto a punto con las otras."</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -8895,7 +8899,7 @@ a.anchor-link {
 <th></th>
 <th>JSC</th>
 <th>cambios de identidad / pista</th>
-<th>error de D lateral (mediana)</th>
+<th>error de D lateral (mediana)¹ [mitad de prueba, linea_base_clasica]</th>
 <th>error de D 3D (mediana)</th>
 <th>error de D_z, z de la red (mediana)</th>
 </tr>
@@ -8944,6 +8948,12 @@ a.anchor-link {
 </tbody>
 </table>
 </div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
+<p>¹ El error de D lateral sale de <code>figuras/linea_base_clasica/linea_base_clasica_tracking.csv</code> (entrada <code>red_3d</code>), calculado solo sobre la <strong>mitad de prueba</strong> (muestras base 25–49, 100 videos). Las demás columnas son de <code>figuras/tracking_3d/</code> y usan los <strong>200 videos</strong>, así que esa columna no se compara punto a punto con las otras.</p>
 </div>
 </div>
 </div>
