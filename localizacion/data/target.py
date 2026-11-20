@@ -13,13 +13,17 @@ columna j) es (x = j, y = i)):
 Target: cada emisor (dentro del FOV) aporta una gaussiana 3D separable de pico
 `escala`, centrada en su posicion continua (no en el voxel mas cercano), con
 sigma en voxeles. Se construye en torch, en el dispositivo del batch.
+
+Target de reflejos (P2, target_reflejos): (B, 1, s H, s W), una gaussiana 2D
+de pico `escala` por reflejo objetivo, en la misma rejilla lateral, con sigma
+target.sigma_reflejo_nm / (pixel_nm / s) voxeles (requiere pixel_nm).
 """
 import numpy as np
 import torch
 
 
 class RejillaVoxeles:
-    def __init__(self, cfg_target, H, W, z_rango_nm):
+    def __init__(self, cfg_target, H, W, z_rango_nm, pixel_nm=None):
         self.s = int(cfg_target.upsampling)
         self.H, self.W = int(H), int(W)
         self.Hs, self.Ws = self.H * self.s, self.W * self.s
@@ -31,10 +35,13 @@ class RejillaVoxeles:
         self.z_planos = self.z_min + (np.arange(self.Nz) - self.m) * self.dz
         self.sigma_xy, self.sigma_z = float(cfg_target.sigma_xy_vox), float(cfg_target.sigma_z_vox)
         self.escala = float(cfg_target.escala)
+        self.pixel_nm = None if pixel_nm is None else float(pixel_nm)
+        self.sigma_reflejo = (None if pixel_nm is None
+                              else float(cfg_target.sigma_reflejo_nm) / (self.pixel_nm / self.s))   # en voxeles
 
     @classmethod
     def desde_config(cls, cfg_target, cfg_sim):
-        return cls(cfg_target, cfg_sim.H, cfg_sim.W, cfg_sim.z_rango_nm)
+        return cls(cfg_target, cfg_sim.H, cfg_sim.W, cfg_sim.z_rango_nm, cfg_sim.pixel_nm)
 
     @property
     def forma(self):
@@ -66,3 +73,16 @@ class RejillaVoxeles:
         gy = gauss(u, self.Hs, self.sigma_xy)
         gx = gauss(v, self.Ws, self.sigma_xy)
         return self.escala * torch.einsum("bek,beu,bev->bkuv", gz, gy, gx)
+
+    def target_reflejos(self, refl, valido):
+        """Target 2D (B, 1, s H, s W) desde refl (B, R, 2) [x_px, y_px] y valido
+        (B, R) bool: gaussianas de sigma self.sigma_reflejo voxeles y pico escala."""
+        if self.sigma_reflejo is None:
+            raise ValueError("la rejilla no tiene pixel_nm: no se puede pasar sigma_reflejo_nm a voxeles")
+        v = (refl[..., 0] + 0.5) * self.s - 0.5
+        u = (refl[..., 1] + 0.5) * self.s - 0.5
+        eje_u = torch.arange(self.Hs, device=refl.device, dtype=refl.dtype)
+        eje_v = torch.arange(self.Ws, device=refl.device, dtype=refl.dtype)
+        gy = torch.exp(-(eje_u - u[..., None])**2 / (2 * self.sigma_reflejo**2)) * valido[..., None]
+        gx = torch.exp(-(eje_v - v[..., None])**2 / (2 * self.sigma_reflejo**2))
+        return self.escala * torch.einsum("beu,bev->buv", gy, gx)[:, None]

@@ -36,6 +36,14 @@ comparten el real y su reflejo. El banco sigue siendo el de la pupila base: el
 simulador dibuja con la PSF directa de la pupila de la muestra, y la SNR de la
 GT tambien la usa. Con los rangos en None las muestras son las de antes, bit a
 bit (tests/test_regresion_celula.py).
+
+Reflejos objetivo de P2 (datos.reflejos; resultados/resultados_physics_informed_paso0.md):
+el GT gana snr_reflejo (SNR del pixel pico del reflejo: N_r p_max(z') /
+sqrt(N_r p_max(z') + b + var_lectura), con p_max de la PSF del reflejo
+centrada en un pixel, tabulada cada 20 nm de z' a orientacion 0 e interpolada;
+NaN fuera del FOV) y reflejo_visible (en el FOV y snr_reflejo >=
+datos.reflejos_snr_min). No consume numeros aleatorios: imagen y GT de antes
+quedan iguales; apagado, la muestra es la de siempre, bit a bit.
 """
 import sys
 from dataclasses import replace
@@ -305,6 +313,65 @@ def snr_emisores(cfg, banco, gt, fondo):
     return senal / np.sqrt(senal + fondo[i, j] + sim._var_lectura_e2(cfg))
 
 
+PASO_TABLA_PMAX_NM = 20.0               # paso en z' de la tabla de p_max del reflejo (el del Paso 0)
+_TABLAS_PMAX = {}
+
+
+def _clave_tabla_pmax(cfg, banco):
+    return (tuple(getattr(cfg, c) for c in CAMPOS_PSF) + (cfg.angulo_espejo_eje_deg, cfg.recorte_pupila_reflejo,
+                                                          cfg.z_banco_nm, int(banco.K)))
+
+
+def tabla_pmax_reflejo(cfg, banco):
+    """(z', p_max): pico de la PSF del reflejo (centrada en un pixel) en una
+    rejilla de z' cada PASO_TABLA_PMAX_NM, en nodos multiplos del paso que
+    cubren el banco de cfg. Con recorte_pupila_reflejo, la PSF recortada exacta
+    (PSFRecortada, suma la fraccion de pupila) a orientacion 0: p_max casi no
+    depende de phi (<= 0.6 % a 45 grados, Paso 0); sin recorte, la del banco (o
+    la directa si la pupila de cfg no es la del banco), como dibuja el
+    simulador. Una tabla por (optica, beta, banco), en cache del proceso."""
+    clave = _clave_tabla_pmax(cfg, banco)
+    if clave not in _TABLAS_PMAX:
+        zb = sim.rejilla_z(cfg)
+        paso = PASO_TABLA_PMAX_NM
+        tz = np.arange(np.floor(zb.min() / paso) * paso, np.ceil(zb.max() / paso) * paso + paso / 2, paso)
+        if cfg.recorte_pupila_reflejo:
+            psf = sim.PSFRecortada(replace(cfg, orientacion_espejo_deg=0.0), banco.K)
+            tp = np.array([psf.psf(z).max() for z in tz])
+        elif sim.pupila_del_banco(cfg, banco):
+            tp = np.array([banco.psf_en_z(z).max() for z in tz])
+        else:
+            psf = sim.PSFRecortada(cfg, banco.K, recortar=False)
+            tp = np.array([psf.psf(z).max() for z in tz])
+        _TABLAS_PMAX[clave] = (tz, tp)
+    return _TABLAS_PMAX[clave]
+
+
+def snr_reflejos(cfg, banco, gt, fondo):
+    """SNR del pixel pico de cada reflejo (NaN si no esta en el FOV), como
+    snr_emisores pero con photons_reflejo, z' y la PSF del reflejo
+    (tabla_pmax_reflejo); b es el fondo en el pixel del reflejo."""
+    snr = np.full(len(gt), np.nan)
+    m = gt.reflejo_en_fov.to_numpy(bool)
+    if not m.any():
+        return snr
+    tz, tp = tabla_pmax_reflejo(cfg, banco)
+    g = gt[m]
+    p_max = np.interp(g.z_reflejo_nm.to_numpy(), tz, tp)
+    i = np.clip(np.round(g.y_reflejo_px.to_numpy()).astype(int), 0, cfg.H - 1)
+    j = np.clip(np.round(g.x_reflejo_px.to_numpy()).astype(int), 0, cfg.W - 1)
+    senal = g.photons_reflejo.to_numpy() * p_max
+    snr[m] = senal / np.sqrt(senal + fondo[i, j] + sim._var_lectura_e2(cfg))
+    return snr
+
+
+def reflejos_objetivo(cfg_datos, gt):
+    """Mascara de los reflejos objetivo de P2: en el FOV y, con visibilidad
+    snr, visibles (gt de generar_muestra con datos.reflejos)."""
+    m = gt.reflejo_en_fov.to_numpy(bool)
+    return m & gt.reflejo_visible.to_numpy(bool) if cfg_datos.reflejos_visibilidad == "snr" else m
+
+
 def generar_muestra(cfg_datos, cfg_sim, banco, idx):
     """Muestra idx del split de semilla cfg_sim.seed.
 
@@ -326,6 +393,9 @@ def generar_muestra(cfg_datos, cfg_sim, banco, idx):
                            "amplia datos.simulador.z_banco_nm")
     gt["video_id"] = idx
     gt["snr"] = snr_emisores(cfg_m, banco, gt, extra["fondo"])
+    if cfg_datos.reflejos:
+        gt["snr_reflejo"] = snr_reflejos(cfg_m, banco, gt, extra["fondo"])
+        gt["reflejo_visible"] = gt.reflejo_en_fov & (gt.snr_reflejo >= cfg_datos.reflejos_snr_min)
     meta = dict(video_id=idx, n_emisores=int(evaluable(gt).sum()),
                 fotones_min=cfg_m.fotones_rango[0], fotones_max=cfg_m.fotones_rango[1],
                 rango_completo=bool(usa_rango_completo(cfg_datos, cfg_sim, idx)),
@@ -338,6 +408,8 @@ def generar_muestra(cfg_datos, cfg_sim, banco, idx):
                     ratio_reflejo=cfg_m.ratio_reflejo)
     if cfg_datos.psf_aleatoria:
         meta.update({c: getattr(cfg_m, c) for c in CAMPOS_PUPILA})
+    if cfg_datos.reflejos:
+        meta["n_reflejos_objetivo"] = int(reflejos_objetivo(cfg_datos, gt).sum())
     if "fondo_celula" in extra:
         meta["fondo_celula"] = extra["fondo_celula"]
     if cfg_sim.usar_celula:

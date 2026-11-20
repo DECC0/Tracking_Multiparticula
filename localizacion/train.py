@@ -23,6 +23,15 @@ Cada corrida escribe en <carpeta_corridas>/<nombre>_<fecha-hora>/:
     epoca_XXX.pt    con entrenamiento.checkpoint_cada = k > 0, el de las epocas k-1, 2k-1, ...
                     (XXX desde 0, como la columna epoca de log.csv)
 
+Con la cabeza de reflejos (P2, modelo.cabeza_reflejos) log.csv agrega las perdidas
+reales (volumen), reflejos (mapa, sin peso) y refl_<termino>; mejor.pt sigue siendo
+el de menor perdida total de validacion y ademas se guarda mejor_reales.pt, el de
+menor val_reales (la perdida del volumen, la misma con que se elige mejor.pt en A45),
+con la columna mejor_reales en log.csv. Con metricas_val
+tambien val_refl_recall, val_refl_precision y val_refl_rmse_lat_nm
+(postproc.detectar_reflejos frente a los reflejos objetivo del lote, solo lateral,
+radio R_XY_NM).
+
 La columna lr de log.csv es la lr usada durante la epoca. Las corridas anteriores a
 2026-11-12 guardaban la de despues de ReduceLROnPlateau.step (la de la epoca
 siguiente); log_iter.csv siempre tuvo la usada.
@@ -42,7 +51,7 @@ from data.dataset import DatasetSimulado, DatasetDisco, collate
 from data.simulacion import config_simulador
 from metricas import evaluar, resumen
 from models import crear_modelo, crear_perdida, n_parametros
-from postproc import detectar
+from postproc import detectar, detectar_reflejos
 from utils import (elegir_dispositivo, modo_amp, autocast, rejilla_de, carpeta_nueva, guardar_checkpoint,
                    cargar_checkpoint, graficar_log, resumen_tiempo, media_ponderada, es_finito)
 
@@ -67,6 +76,11 @@ def crear_datasets(cfg, rejilla):
     for ds in (train, val):
         if isinstance(ds, DatasetDisco):
             _compatible(ds, rejilla, cfg.datos.canales_entrada)
+            d, c = ds.cfg_datos, cfg.datos
+            if cfg.modelo.cabeza_reflejos and (
+                    (d.reflejos, d.reflejos_visibilidad, d.reflejos_snr_min)
+                    != (c.reflejos, c.reflejos_visibilidad, c.reflejos_snr_min)):
+                raise ValueError("datos pregenerados sin los mismos reflejos objetivo que la corrida (datos.reflejos*)")
     return train, val
 
 
@@ -78,6 +92,28 @@ def _loader(ds, cfg, dispositivo, shuffle, generador=None):
 
 def _a_dispositivo(lote, dispositivo):
     return (lote[k].to(dispositivo, non_blocking=True) for k in ("imagen", "pos", "valido"))
+
+
+def _perdida_lote(perdida, rejilla, pred, lote, pos, val, dispositivo):
+    """((total, valores), volumen): con la cabeza de reflejos (pred = (volumen,
+    mapa)) agrega el target de reflejos del lote."""
+    if not isinstance(pred, tuple):
+        return perdida(pred, rejilla.target(pos, val)), pred
+    volumen, mapa = pred
+    refl, ok = (lote[k].to(dispositivo, non_blocking=True) for k in ("refl", "valido_refl"))
+    return perdida(volumen, rejilla.target(pos, val), mapa, rejilla.target_reflejos(refl, ok)), volumen
+
+
+COLUMNAS_METRICAS_REFL = {"recall": "refl_recall", "precision": "refl_precision", "rmse_lat_nm": "refl_rmse_lat_nm"}
+
+
+def _tabla_reflejos(lote):
+    """Reflejos objetivo del lote como GT de metricas.evaluar (z = 0)."""
+    idx = lote["idx"].numpy()
+    r, ok = lote["refl"].numpy(), lote["valido_refl"].numpy()
+    b, e = ok.nonzero()
+    return pd.DataFrame({"video_id": idx[b], "frame": 0, "x_px": r[b, e, 0], "y_px": r[b, e, 1], "z_nm": 0.0,
+                         "en_fov": True})
 
 
 COLUMNAS_METRICAS = {"recall": "recall", "precision": "precision", "jaccard": "jaccard",
@@ -93,12 +129,12 @@ def perdida_val(modelo, loader, rejilla, perdida, amp, dispositivo, cfg_postproc
     contra las posiciones del lote (emisores evaluables), cada imagen por su idx."""
     modelo.eval()
     sumas, n = {}, 0
-    dets, gts = [], []
+    dets, gts, dets_r, gts_r = [], [], [], []
     for lote in loader:
         x, pos, val = _a_dispositivo(lote, dispositivo)
         with autocast(amp, dispositivo):
-            pred = modelo(x)
-        total, v = perdida(pred, rejilla.target(pos, val))
+            salida_red = modelo(x)
+        (total, v), pred = _perdida_lote(perdida, rejilla, salida_red, lote, pos, val, dispositivo)
         B = len(x)
         for k, t in {"total": total, **v}.items():
             sumas[k] = sumas.get(k, 0.0) + t * B
@@ -111,11 +147,19 @@ def perdida_val(modelo, loader, rejilla, perdida, amp, dispositivo, cfg_postproc
             b, e = ok.nonzero()
             gts.append(pd.DataFrame({"video_id": idx[b], "frame": 0, "x_px": p[b, e, 0], "y_px": p[b, e, 1],
                                      "z_nm": p[b, e, 2], "en_fov": True}))
+            if isinstance(salida_red, tuple):
+                d = detectar_reflejos(salida_red[1], rejilla, cfg_postproc)
+                dets_r.append(d.assign(video_id=idx[d.pop("b").to_numpy()], frame=0, z_nm=0.0))
+                gts_r.append(_tabla_reflejos(lote))
     salida = media_ponderada(sumas, n)
     if cfg_postproc is not None:
         r = resumen(*evaluar(pd.concat(dets, ignore_index=True), pd.concat(gts, ignore_index=True), pixel_nm,
                              R_XY_NM, R_Z_NM))
         salida.update({nombre: float(r[clave]) for clave, nombre in COLUMNAS_METRICAS.items()})
+        if dets_r:
+            r = resumen(*evaluar(pd.concat(dets_r, ignore_index=True), pd.concat(gts_r, ignore_index=True), pixel_nm,
+                                 R_XY_NM, R_Z_NM))
+            salida.update({nombre: float(r[clave]) for clave, nombre in COLUMNAS_METRICAS_REFL.items()})
     return salida
 
 
@@ -166,6 +210,8 @@ def entrenar(cfg, carpeta, reanudar=False, log=_imprimir):
                                                       min_lr=e.lr_min)
     escalador = torch.amp.GradScaler(dispositivo.type, enabled=amp == "fp16")
     inicio, mejor_val, sin_mejorar, paso = 0, math.inf, 0, 0
+    p2 = cfg.modelo.cabeza_reflejos
+    mejor_val_reales = math.inf                                  # P2: criterio de mejor_reales.pt
     if reanudar:
         ck = cargar_checkpoint(carpeta / "ultimo.pt", dispositivo)
         modelo.load_state_dict(ck["modelo"])
@@ -173,6 +219,7 @@ def entrenar(cfg, carpeta, reanudar=False, log=_imprimir):
         plan.load_state_dict(ck["plan"])
         escalador.load_state_dict(ck["escalador"])
         inicio, mejor_val, sin_mejorar, paso = ck["epoca"] + 1, ck["mejor_val"], ck["sin_mejorar"], ck["paso"]
+        mejor_val_reales = ck.get("mejor_val_reales", math.inf)
         for nombre in ("log.csv", "log_iter.csv"):
             _recortar_log(carpeta / nombre, inicio)
     guardar_yaml(a_dict(cfg), carpeta / "config.yaml")
@@ -200,7 +247,7 @@ def entrenar(cfg, carpeta, reanudar=False, log=_imprimir):
             x, pos, val = _a_dispositivo(lote, dispositivo)
             with autocast(amp, dispositivo):
                 pred = modelo(x)
-            total, v = perdida(pred, rejilla.target(pos, val))
+            (total, v), _ = _perdida_lote(perdida, rejilla, pred, lote, pos, val, dispositivo)
             escalador.scale(total / e.acumulacion).backward()
             if (i + 1) % e.acumulacion == 0 or i + 1 == n_iter:
                 if e.clip_grad:
@@ -230,34 +277,47 @@ def entrenar(cfg, carpeta, reanudar=False, log=_imprimir):
 
         tr = media_ponderada(sumas_ep, n_ep)
         va = perdida_val(modelo, val_loader, rejilla, perdida, amp, dispositivo, pp_val, pixel_nm)
-        metricas = {f"val_{k}": va.pop(k) for k in COLUMNAS_METRICAS.values() if k in va}
+        metricas = {f"val_{k}": va.pop(k) for k in (*COLUMNAS_METRICAS.values(), *COLUMNAS_METRICAS_REFL.values())
+                    if k in va}
         plan.step(va["total"])
         mejor = va["total"] < mejor_val
         mejor_val, sin_mejorar = (va["total"], 0) if mejor else (mejor_val, sin_mejorar + 1)
         estado = dict(opt=opt.state_dict(), plan=plan.state_dict(), escalador=escalador.state_dict(),
                       epoca=epoca, mejor_val=mejor_val, sin_mejorar=sin_mejorar, paso=paso)
+        extra_log = {}
+        if p2:                                                   # sin la cabeza: checkpoints y log.csv de siempre
+            mejor_reales = va["reales"] < mejor_val_reales
+            mejor_val_reales = va["reales"] if mejor_reales else mejor_val_reales
+            estado["mejor_val_reales"] = mejor_val_reales
+            extra_log["mejor_reales"] = mejor_reales
         guardar_checkpoint(carpeta / "ultimo.pt", cfg, modelo, **estado)
         if mejor:
             guardar_checkpoint(carpeta / "mejor.pt", cfg, modelo, **estado)
+        if p2 and mejor_reales:
+            guardar_checkpoint(carpeta / "mejor_reales.pt", cfg, modelo, **estado)
         if e.checkpoint_cada and (epoca + 1) % e.checkpoint_cada == 0:
             guardar_checkpoint(carpeta / f"epoca_{epoca:03d}.pt", cfg, modelo, **estado)
         dt = time.time() - t_ep
         _agregar_fila(carpeta / "log.csv", {"epoca": epoca, "lr": lr_epoca,
                                             **{f"train_{k}": m for k, m in tr.items()},
                                             **{f"val_{k}": m for k, m in va.items()},
-                                            **metricas, "mejor": mejor, "t_epoca_s": dt})
+                                            **metricas, "mejor": mejor, **extra_log, "t_epoca_s": dt})
         graficar_log(carpeta)
         memoria = (f", memoria pico {torch.cuda.max_memory_allocated() / 2**30:.2f} GB"
                    if dispositivo.type == "cuda" else "")
         log(f"epoca {epoca + 1}/{e.epocas} ({resumen_tiempo(dt)}{memoria}): train {tr['total']:.4f}, "
             f"val {va['total']:.4f} (mse {va.get('mse', float('nan')):.4f}, dice {va.get('dice', float('nan')):.3f})"
+            + (f"; reales {va['reales']:.4f}, reflejos {va['reflejos']:.4f}" if "reflejos" in va else "")
             + (f"; recall {metricas['val_recall']:.3f}, precision {metricas['val_precision']:.3f}, RMSE lateral "
                f"{metricas['val_rmse_lat_nm']:.1f} nm, z {metricas['val_rmse_z_nm']:.1f} nm" if metricas else "")
-            + f"{'  <- mejor' if mejor else ''}")
+            + (f"; reflejos: recall {metricas['val_refl_recall']:.3f}, precision {metricas['val_refl_precision']:.3f}, "
+               f"RMSE lateral {metricas['val_refl_rmse_lat_nm']:.1f} nm" if "val_refl_recall" in metricas else "")
+            + f"{'  <- mejor' if mejor else ''}" + ("  <- mejor_reales" if extra_log.get("mejor_reales") else ""))
         if e.parada_temprana and sin_mejorar >= e.parada_temprana:
             log(f"parada temprana: {sin_mejorar} epocas sin mejorar en val")
             break
-    log(f"listo en {resumen_tiempo(time.time() - t_corrida)}; mejor val {mejor_val:.4f} -> {carpeta / 'mejor.pt'}")
+    log(f"listo en {resumen_tiempo(time.time() - t_corrida)}; mejor val {mejor_val:.4f} -> {carpeta / 'mejor.pt'}"
+        + (f"; mejor val_reales {mejor_val_reales:.4f} -> {carpeta / 'mejor_reales.pt'}" if p2 else ""))
     return pd.read_csv(carpeta / "log.csv")
 
 

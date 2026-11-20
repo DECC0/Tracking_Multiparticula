@@ -40,7 +40,7 @@ import torch
 from config import MODOS_AMP, a_dict, guardar_yaml
 from data.dataset import normalizar, entrada_red
 from data.simulacion import sim, config_simulador, escala_distancia, COLUMNAS_GEOMETRIA
-from postproc import COLUMNAS_PRED, detectar
+from postproc import COLUMNAS_PRED, COLUMNAS_REFLEJOS, detectar, detectar_reflejos
 from utils import elegir_dispositivo, modo_amp, autocast, rejilla_de, cargar_modelo, con_postproc, resumen_tiempo
 
 PIXELES_POR_BATCH = 8 * 64 * 64         # batch por defecto: 8 imagenes de 64 x 64 (~1 GB en la RTX 3060)
@@ -131,10 +131,11 @@ def batch_por_defecto(H, W):
 
 
 @torch.no_grad()
-def predecir(modelo, imagenes, cfg, cfg_sim, dispositivo, amp="fp16", geometria=None):
+def predecir(modelo, imagenes, cfg, cfg_sim, dispositivo, amp="fp16", geometria=None, reflejos=False):
     """Salida de la red (B, Nz, s H, s W) para imagenes (B, H, W) en ADU;
     geometria: DataFrame (B filas, COLUMNAS_GEOMETRIA) si la red usa el canal
-    de distancia al espejo."""
+    de distancia al espejo. Una red con cabeza de reflejos (P2) devuelve solo el
+    volumen, salvo con reflejos=True: (volumen, mapa de reflejos (B, 1, s H, s W))."""
     imagenes = np.asarray(imagenes)
     if cfg.datos.canal_distancia_espejo:
         if geometria is None:
@@ -146,7 +147,12 @@ def predecir(modelo, imagenes, cfg, cfg_sim, dispositivo, amp="fp16", geometria=
     else:
         x = normalizar(imagenes, cfg.datos, cfg_sim)[:, None]
     with autocast(modo_amp(amp, dispositivo), dispositivo):
-        return modelo(torch.from_numpy(x).to(dispositivo)).float()
+        salida = modelo(torch.from_numpy(x).to(dispositivo))
+    if isinstance(salida, tuple):
+        return tuple(t.float() for t in salida) if reflejos else salida[0].float()
+    if reflejos:
+        raise ValueError("la red no tiene cabeza de reflejos (modelo.cabeza_reflejos)")
+    return salida.float()
 
 
 def localizar(modelo, imagenes, cfg, cfg_sim, dispositivo, amp="fp16", batch=None, geometria=None):
@@ -165,6 +171,35 @@ def localizar(modelo, imagenes, cfg, cfg_sim, dispositivo, amp="fp16", batch=Non
         det["b"] += i0
         partes.append(det)
     return pd.concat(partes, ignore_index=True).rename(columns={"b": "t"})
+
+
+def localizar_reflejos(modelo, imagenes, cfg, cfg_sim, dispositivo, amp="fp16", batch=None, geometria=None):
+    """(detecciones de reales como localizar, reflejos) de una red con cabeza
+    de reflejos (P2): los reflejos son un DataFrame con t, x_px, y_px y conf
+    (postproc.detectar_reflejos con cfg.postproc). Solo la imagen y, con el
+    canal de distancia, la geometria: sin correspondencias."""
+    T, H, W = imagenes.shape
+    rejilla = rejilla_de(cfg, H, W)
+    batch = batch or batch_por_defecto(H, W)
+    reales, refl = [], []
+    for i0 in range(0, T, batch):
+        geo = geometria.iloc[i0:i0 + batch] if geometria is not None else None
+        V, Q = predecir(modelo, imagenes[i0:i0 + batch], cfg, cfg_sim, dispositivo, amp, geo, reflejos=True)
+        for d, lista in ((detectar(V, rejilla, cfg.postproc), reales), (detectar_reflejos(Q, rejilla, cfg.postproc), refl)):
+            d["b"] += i0
+            lista.append(d)
+    return tuple(pd.concat(x, ignore_index=True).rename(columns={"b": "t"}) for x in (reales, refl))
+
+
+def reflejos_de(modelo, entrada, cfg, cfg_sim, dispositivo, amp="fp16", batch=None):
+    """(COLUMNAS_PRED de los reales, COLUMNAS_REFLEJOS) de una entrada de leer_entradas, con una sola pasada."""
+    reales, refl = localizar_reflejos(modelo, entrada["imagenes"], cfg, cfg_sim, dispositivo, amp, batch,
+                                      entrada.get("geometria"))
+    for d in (reales, refl):
+        t = d.pop("t").to_numpy()
+        d.insert(0, "video_id", entrada["video_id"][t])
+        d.insert(1, "frame", entrada["frame"][t])
+    return reales[COLUMNAS_PRED], refl[COLUMNAS_REFLEJOS]
 
 
 def detecciones_de(modelo, entrada, cfg, cfg_sim, dispositivo, amp="fp16", batch=None):

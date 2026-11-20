@@ -28,6 +28,8 @@ MODULOS = [
     "test_espejo",
     "test_celula",
     "test_v2",
+    "test_reflejos",
+    "test_p3",
     "test_regresion_celula",
 ]
 

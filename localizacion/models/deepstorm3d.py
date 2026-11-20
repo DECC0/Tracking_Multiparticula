@@ -17,6 +17,13 @@ dilatacion, sin reducir la resolucion.
 Con interpolacion x2 (bilinear con align_corners=False, o nearest) el voxel
 (u, v) de la salida queda centrado donde lo pone data/target.py:
 x = (v + 0.5) / s - 0.5.
+
+P2 (modelo.cabeza_reflejos): una cabeza 2D sobre las caracteristicas del
+decoder (conv 3x3 F -> C_r, normalizacion, LeakyReLU, conv 1x1 -> 1, la misma
+activacion acotada) da un mapa de reflejos (B, 1, s H, s W), y forward
+devuelve (volumen, mapa). La cabeza se crea despues de todas las capas de
+siempre: con la misma semilla, el resto de la red se inicializa igual que sin
+ella, y apagada la red (y su state_dict) es la de siempre.
 """
 import math
 
@@ -63,20 +70,33 @@ class LocalizadorCNN(nn.Module):
         if self.activacion == "sigmoide":
             nn.init.constant_(self.final.bias, -4.0)             # salida inicial ~ 2% de escala, no 50%
         self.campo_receptivo_px = 1 + 2 * (1 + sum(cfg_modelo.dilataciones))
+        self.cabeza_reflejos = None
+        if cfg_modelo.cabeza_reflejos:                           # al final: no cambia la inicializacion de lo anterior
+            C_r = cfg_modelo.canales_cabeza_reflejos
+            self.cabeza_reflejos = nn.Sequential(BloqueConv(F_, C_r, 1, **kw), nn.Conv2d(C_r, 1, 1))
+            if self.activacion == "sigmoide":
+                nn.init.constant_(self.cabeza_reflejos[-1].bias, -4.0)
+
+    def _acotar(self, out):
+        if self.activacion == "sigmoide":
+            return self.escala * torch.sigmoid(out)
+        return F.hardtanh(out, 0.0, self.escala)
 
     def forward(self, x):
+        """Volumen (B, Nz, s H, s W); con la cabeza de reflejos, (volumen, mapa (B, 1, s H, s W))."""
         out = self.entrada(x)
         for capa in self.encoder:
             out = capa(torch.cat([out, x], dim=1)) + out
         for etapa in self.decoder:
             out = etapa(F.interpolate(out, scale_factor=2, mode=self.modo, **self._alin))
+        rasgos = out
         out = self.cabeza_entrada(out)
         for capa in self.cabeza:
             out = capa(out) + out
-        out = self.final(out)
-        if self.activacion == "sigmoide":
-            return self.escala * torch.sigmoid(out)
-        return F.hardtanh(out, 0.0, self.escala)
+        volumen = self._acotar(self.final(out))
+        if self.cabeza_reflejos is None:
+            return volumen
+        return volumen, self._acotar(self.cabeza_reflejos(rasgos))
 
 
 def n_parametros(modelo):

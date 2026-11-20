@@ -27,6 +27,9 @@ SEMILLA=${SEMILLA:-}                              # entrenamiento.semilla (inici
                                                   # la config y el nombre de siempre. Con ella: ..._s<SEMILLA>
 EXTRA_SET=${EXTRA_SET:-}                          # overrides extra de train.py, p. ej. "datos.n_train=5000"
                                                   # (sin comas: sbatch --export las usa de separador)
+TEST=${TEST:-}                                    # test a usar; vacia: $DATOS/test_<PREFIJO>_b45_<anillos>
+EXIGIR_TEST=${EXIGIR_TEST:-0}                     # 1: el job no genera el test; error si falta
+TEST_SHA256=${TEST_SHA256:-}                      # archivo de sha256sum que el test debe cumplir
 # -------------------------------------------
 
 if [ "$ANILLOS" != "lejos" ] && [ "$ANILLOS" != "cerca" ]; then
@@ -40,5 +43,5 @@ fi
 mkdir -p hypatia/logs                             # sin ella SLURM falla sin escribir nada
 
 sbatch --job-name="${PREFIJO}_b45_$ANILLOS${SEMILLA:+_s$SEMILLA}" --time="$TIEMPO" --mem="$MEMORIA" --cpus-per-task="$CPUS" \
-    --export=ALL,ANILLOS="$ANILLOS",PREFIJO="$PREFIJO",EPOCAS="$EPOCAS",CONFIG="$CONFIG",VENV="$VENV",DATOS="$DATOS",N_TEST="$N_TEST",SEMILLA="$SEMILLA",EXTRA_SET="$EXTRA_SET" \
+    --export=ALL,ANILLOS="$ANILLOS",PREFIJO="$PREFIJO",EPOCAS="$EPOCAS",CONFIG="$CONFIG",VENV="$VENV",DATOS="$DATOS",N_TEST="$N_TEST",SEMILLA="$SEMILLA",EXTRA_SET="$EXTRA_SET",TEST="$TEST",EXIGIR_TEST="$EXIGIR_TEST",TEST_SHA256="$TEST_SHA256" \
     hypatia/espejo.sbatch

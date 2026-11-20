@@ -45,7 +45,7 @@ def rejilla_de(cfg, H=None, W=None):
     """RejillaVoxeles de una ConfigCorrida (z_rango sale de datos.simulador, y H y W
     tambien salvo que se den: la red es convolucional y sirve para cualquier tamano)."""
     cs = config_simulador(cfg.datos, cfg.datos.seed_train)
-    return RejillaVoxeles(cfg.target, H or cs.H, W or cs.W, cs.z_rango_nm)
+    return RejillaVoxeles(cfg.target, H or cs.H, W or cs.W, cs.z_rango_nm, cs.pixel_nm)
 
 
 def con_postproc(cfg, overrides):

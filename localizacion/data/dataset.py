@@ -7,8 +7,11 @@ Para el mismo (seed, idx) los dos devuelven lo mismo:
                si datos.canal_distancia_espejo: C + 1 canales),
      "pos":    (n, 3) float32 [x_px, y_px, z_nm] de los emisores dentro del FOV,
      "idx":    int}
-collate() rellena pos a (B, E_max, 3) con una mascara "valido" (B, E_max); el
-target se construye despues en el dispositivo (data/target.py).
+y, con datos.reflejos (P2), "refl": (m, 2) float32 [x_px, y_px] de los
+reflejos objetivo (data.simulacion.reflejos_objetivo).
+collate() rellena pos a (B, E_max, 3) con una mascara "valido" (B, E_max) (y
+refl a (B, R_max, 2) con "valido_refl"); los targets se construyen despues en
+el dispositivo (data/target.py).
 """
 from pathlib import Path
 
@@ -20,7 +23,8 @@ from torch.utils.data import Dataset
 
 from config import ConfigDatos, a_dict, guardar_yaml
 from data.simulacion import (sim, config_simulador, banco_compatible, generar_muestra, config_geometria, evaluable,
-                             escala_distancia, mapa_distancia_espejo)
+                             escala_distancia, mapa_distancia_espejo, reflejos_objetivo, config_muestra,
+                             tabla_pmax_reflejo)
 
 
 def normalizar(imagen, cfg_datos, cfg_sim):
@@ -50,10 +54,20 @@ def entrada_red(imagen, cfg_datos, cfg_sim, geometria=None, escala_px=None):
     return np.concatenate([x, mapa[None]], axis=0)
 
 
-def _item(imagen, pos, idx, cfg_datos, cfg_sim, geometria=None):
-    return {"imagen": torch.from_numpy(entrada_red(imagen, cfg_datos, cfg_sim, geometria)),
+def _item(imagen, pos, idx, cfg_datos, cfg_sim, geometria=None, refl=None):
+    item = {"imagen": torch.from_numpy(entrada_red(imagen, cfg_datos, cfg_sim, geometria)),
             "pos": torch.from_numpy(np.array(pos, dtype=np.float32)),   # copia: pandas 3 devuelve vistas de solo lectura
             "idx": int(idx)}
+    if refl is not None:
+        item["refl"] = torch.from_numpy(np.array(refl, dtype=np.float32).reshape(-1, 2))
+    return item
+
+
+def _refl(cfg_datos, gt):
+    """Posiciones (m, 2) [x_px, y_px] de los reflejos objetivo, o None sin datos.reflejos."""
+    if not cfg_datos.reflejos:
+        return None
+    return gt.loc[reflejos_objetivo(cfg_datos, gt), ["x_reflejo_px", "y_reflejo_px"]].to_numpy(np.float32)
 
 
 def _pos_en_fov(gt):
@@ -74,6 +88,8 @@ class DatasetSimulado(Dataset):
         self.banco = banco
         self.n = int(n)
         self.desfase = 0
+        if cfg_datos.reflejos and cfg_datos.reflejos_visibilidad == "snr":
+            tabla_pmax_reflejo(config_muestra(cfg_datos, self.cfg_sim, 0), banco)   # una vez, antes de los workers
 
     def fijar_epoca(self, epoca):
         """Con renovar_por_epoca la epoca e usa las muestras e n ... (e + 1) n - 1.
@@ -90,22 +106,33 @@ class DatasetSimulado(Dataset):
 
     def __getitem__(self, i):
         imagen, gt, meta = self.muestra(i)
-        return _item(imagen, _pos_en_fov(gt), self.desfase + i, self.cfg_datos, self.cfg_sim, meta)
+        return _item(imagen, _pos_en_fov(gt), self.desfase + i, self.cfg_datos, self.cfg_sim, meta,
+                     _refl(self.cfg_datos, gt))
+
+
+def _rellenar(items, clave, d):
+    """(B, n_max, d) con las filas de items[b][clave] y la mascara (B, n_max)."""
+    B = len(items)
+    n_max = max(len(it[clave]) for it in items)
+    x = torch.zeros(B, n_max, d)
+    ok = torch.zeros(B, n_max, dtype=torch.bool)
+    for b, it in enumerate(items):
+        n = len(it[clave])
+        x[b, :n] = it[clave]
+        ok[b, :n] = True
+    return x, ok
 
 
 def collate(items):
-    """Lista de items -> batch con pos rellenado a (B, E_max, 3) y mascara valido."""
-    B = len(items)
-    E = max(len(it["pos"]) for it in items)
-    pos = torch.zeros(B, E, 3)
-    valido = torch.zeros(B, E, dtype=torch.bool)
-    for b, it in enumerate(items):
-        n = len(it["pos"])
-        pos[b, :n] = it["pos"]
-        valido[b, :n] = True
-    return {"imagen": torch.stack([it["imagen"] for it in items]),
+    """Lista de items -> batch con pos rellenado a (B, E_max, 3) y mascara valido
+    (y, si los items traen reflejos, refl (B, R_max, 2) y valido_refl)."""
+    pos, valido = _rellenar(items, "pos", 3)
+    lote = {"imagen": torch.stack([it["imagen"] for it in items]),
             "pos": pos, "valido": valido,
             "idx": torch.tensor([it["idx"] for it in items])}
+    if "refl" in items[0]:
+        lote["refl"], lote["valido_refl"] = _rellenar(items, "refl", 2)
+    return lote
 
 
 # ----------------------------------------------------------------------------
@@ -159,6 +186,11 @@ class DatasetDisco(Dataset):
         dentro = self.gt[evaluable(self.gt)]
         self._pos = {int(i): g[["x_px", "y_px", "z_nm"]].to_numpy(np.float32)
                      for i, g in dentro.groupby("video_id")}
+        self._refl = None
+        if self.cfg_datos.reflejos:
+            r = self.gt[reflejos_objetivo(self.cfg_datos, self.gt)]
+            self._refl = {int(i): g[["x_reflejo_px", "y_reflejo_px"]].to_numpy(np.float32)
+                          for i, g in r.groupby("video_id")}
 
     def __len__(self):
         return len(self.imagenes)
@@ -166,4 +198,5 @@ class DatasetDisco(Dataset):
     def __getitem__(self, i):
         pos = self._pos.get(int(i), np.zeros((0, 3), np.float32))
         geo = self.muestras.iloc[i] if self.cfg_datos.canal_distancia_espejo else None
-        return _item(np.asarray(self.imagenes[i]), pos, i, self.cfg_datos, self.cfg_sim, geo)
+        refl = None if self._refl is None else self._refl.get(int(i), np.zeros((0, 2), np.float32))
+        return _item(np.asarray(self.imagenes[i]), pos, i, self.cfg_datos, self.cfg_sim, geo, refl)

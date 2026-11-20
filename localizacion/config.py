@@ -14,6 +14,7 @@ from pathlib import Path
 import yaml
 
 NORMALIZACIONES = ("robusta", "fija")
+VISIBILIDADES = ("snr", "todos")
 
 
 def _exige(cond, msg):
@@ -76,6 +77,14 @@ class ConfigDatos:
     psf_amp_esferica_rango: tuple = None    # amp_esferica [rad] uniforme en [min, max] (mascara esferica)
     psf_astig_rango: tuple = None           # amp_astig [rad] uniforme en [min, max], angulo uniforme en [0, 180)
     psf_coma_rango: tuple = None            # amp_coma [rad] uniforme en [min, max], angulo uniforme en [0, 360)
+
+    # P2 (cabeza de reflejos; resultados/resultados_physics_informed_paso0.md): el item lleva las posiciones
+    # (x', y') de los reflejos objetivo y el GT gana snr_reflejo y reflejo_visible. Requiere el espejo
+    reflejos: bool = False
+    reflejos_visibilidad: str = "snr"       # "snr": solo los reflejos en el FOV con snr_reflejo >= reflejos_snr_min;
+                                            # "todos": todos los reflejos en el FOV (ablacion)
+    reflejos_snr_min: float = 3.46          # SNR del pixel pico del reflejo con P(deteccion clasica) = 0.5, ajustado
+                                            # en entrenamiento (semilla 1) en el Paso 0; fijado antes de ver el test
 
     def __post_init__(self):
         if self.read_noise_rango is not None:
@@ -162,6 +171,17 @@ class ConfigDatos:
         if self.psf_amp_esferica_rango is not None:
             _exige(self.simulador.get("mascara", "esferica") == "esferica",
                    "datos.psf_amp_esferica_rango requiere datos.simulador.mascara: esferica")
+        _exige(isinstance(self.reflejos, bool), "datos.reflejos debe ser true o false")
+        _exige(self.reflejos_visibilidad in VISIBILIDADES, f"datos.reflejos_visibilidad desconocida: "
+               f"{self.reflejos_visibilidad} (opciones: {VISIBILIDADES})")
+        _exige(self.reflejos_snr_min >= 0, "datos.reflejos_snr_min debe ser >= 0")
+        if self.reflejos:
+            _exige(self.simulador.get("usar_espejo", False), "datos.reflejos requiere datos.simulador.usar_espejo: true")
+            beta_fija = (self.espejo_angulo_eje_rango_deg is None
+                         or self.espejo_angulo_eje_rango_deg[0] == self.espejo_angulo_eje_rango_deg[1])
+            _exige(self.reflejos_visibilidad == "todos" or (beta_fija and not self.psf_aleatoria),
+                   "datos.reflejos con visibilidad snr usa una tabla de p_max(z') por (beta, pupila): requiere beta "
+                   "fijo y la pupila sin sortear (con beta o pupila por muestra no esta implementado)")
 
 
 @dataclass
@@ -172,11 +192,13 @@ class ConfigTarget:
     sigma_xy_vox: float = 1.0           # sigma de la gaussiana del target, en voxeles
     sigma_z_vox: float = 1.0
     escala: float = 100.0               # valor pico de cada gaussiana (factor de escala de DeepSTORM3D)
+    sigma_reflejo_nm: float = 25.0      # P2: sigma lateral de la gaussiana 2D de cada reflejo (pico = escala)
 
     def __post_init__(self):
         self.validar()
 
     def validar(self):
+        _exige(self.sigma_reflejo_nm > 0, "target.sigma_reflejo_nm debe ser positivo")
         _exige(int(self.upsampling) == self.upsampling and self.upsampling >= 1,
                "target.upsampling debe ser un entero >= 1")
         _exige(self.dz_nm > 0, "target.dz_nm debe ser positivo")
@@ -199,12 +221,17 @@ class ConfigModelo:
     norm: str = "batch"                 # "batch" o "grupo" (GroupNorm, para batches muy pequenos)
     pendiente_leaky: float = 0.2
     activacion_salida: str = "hardtanh" # "hardtanh": recorta a [0, escala] (DeepSTORM3D); "sigmoide": escala * sigmoid
+    cabeza_reflejos: bool = False       # P2: cabeza 2D de reflejos sobre las caracteristicas del decoder; la red
+                                        # devuelve (volumen, mapa de reflejos). Apagada: la red de siempre
+    canales_cabeza_reflejos: int = 16   # canales intermedios de esa cabeza (conv 3x3 F -> C_r -> conv 1x1 -> 1)
 
     def __post_init__(self):
         self.dilataciones = tuple(int(d) for d in self.dilataciones)
         self.validar()
 
     def validar(self):
+        _exige(isinstance(self.cabeza_reflejos, bool), "modelo.cabeza_reflejos debe ser true o false")
+        _exige(self.canales_cabeza_reflejos >= 1, "modelo.canales_cabeza_reflejos debe ser >= 1")
         _exige(self.canales_base >= 1, "modelo.canales_base debe ser >= 1")
         _exige(all(d >= 1 for d in self.dilataciones), "modelo.dilataciones deben ser >= 1")
         _exige(self.modo_upsampling in MODOS_UPSAMPLING, f"modo_upsampling desconocido: {self.modo_upsampling}")
@@ -217,6 +244,9 @@ class ConfigModelo:
 class ConfigPerdida:
     terminos: dict = field(default_factory=lambda: {"mse": 1.0, "dice": 1.0})   # termino -> peso
     suavizado_dice: float = 1.0
+    # P2 (solo con modelo.cabeza_reflejos): total = sum terminos(volumen) + peso_reflejos * sum terminos_reflejos(mapa)
+    peso_reflejos: float = 1.0
+    terminos_reflejos: dict = field(default_factory=lambda: {"mse": 1.0, "dice": 1.0})
 
     def __post_init__(self):
         self.validar()
@@ -224,6 +254,10 @@ class ConfigPerdida:
     def validar(self):
         _exige(isinstance(self.terminos, dict) and self.terminos, "perdida.terminos debe ser un dict no vacio")
         _exige(all(w >= 0 for w in self.terminos.values()), "los pesos de la perdida deben ser >= 0")
+        _exige(isinstance(self.terminos_reflejos, dict) and self.terminos_reflejos,
+               "perdida.terminos_reflejos debe ser un dict no vacio")
+        _exige(self.peso_reflejos >= 0 and all(w >= 0 for w in self.terminos_reflejos.values()),
+               "los pesos de la perdida de reflejos deben ser >= 0")
         _exige(self.suavizado_dice > 0, "perdida.suavizado_dice debe ser positivo")
 
 
@@ -287,11 +321,20 @@ class ConfigPostproc:
     radio_cm_z_planos: int = 2
     confianza: str = "masa"             # "pico": maximo / escala; "masa": suma en la ventana del centro de masa / la de
                                         # una gaussiana del target (puede pasar de 1); "masa" depende menos del umbral
+    # P2: mapa de reflejos (postproc.detectar_reflejos), igual pero en 2D
+    reflejo_umbral: float = 0.4
+    reflejo_radio_xy_vox: int = 3
+    reflejo_radio_cm_xy_vox: int = 2
+    reflejo_confianza: str = "masa"
 
     def __post_init__(self):
         self.validar()
 
     def validar(self):
+        _exige(self.reflejo_umbral >= 0, "postproc.reflejo_umbral debe ser >= 0")
+        _exige(all(int(r) == r and r >= 0 for r in (self.reflejo_radio_xy_vox, self.reflejo_radio_cm_xy_vox)),
+               "los radios de postproc.reflejo_* deben ser enteros >= 0")
+        _exige(self.reflejo_confianza in CONFIANZAS, f"postproc.reflejo_confianza desconocida: {self.reflejo_confianza}")
         _exige(self.umbral >= 0, "postproc.umbral debe ser >= 0")
         _exige(all(int(r) == r and r >= 0 for r in (self.radio_xy_vox, self.radio_z_planos,
                                                      self.radio_cm_xy_vox, self.radio_cm_z_planos)),
@@ -307,6 +350,10 @@ class ConfigCorrida:
     perdida: ConfigPerdida = field(default_factory=ConfigPerdida)
     entrenamiento: ConfigEntrenamiento = field(default_factory=ConfigEntrenamiento)
     postproc: ConfigPostproc = field(default_factory=ConfigPostproc)
+
+    def __post_init__(self):
+        _exige(not self.modelo.cabeza_reflejos or self.datos.reflejos,
+               "modelo.cabeza_reflejos requiere datos.reflejos: true (los items deben traer los reflejos)")
 
 
 SECCIONES = {f.name: f.type for f in dataclasses.fields(ConfigCorrida)}
