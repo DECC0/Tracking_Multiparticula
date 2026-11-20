@@ -1,0 +1,20 @@
+movimiento: browniano
+max_gap: 10
+largo_min: 8
+r_chi: 4.59
+sigma_loc_nm:
+- 15.449543872919822
+- 15.713179415394443
+- 71.98851187751418
+criterio: beta ISBI medio (2 modelos x 2 D) en seleccion
+sigma_loc_por_modelo:
+  a45:
+  - 15.382496702752944
+  - 15.699581939553346
+  - 79.92735111034428
+  p3:
+  - 15.515930936516796
+  - 15.72668962740537
+  - 63.111140630330105
+paso: sqrt(2 D dt) con el D de cada secuencia
+beta_criterio: 0.5485634724452662

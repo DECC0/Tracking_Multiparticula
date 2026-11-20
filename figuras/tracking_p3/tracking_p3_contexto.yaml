@@ -1,0 +1,8 @@
+secuencias: 50
+trayectorias: 386
+puntos_gt: 19300
+frac_no_evaluable: 0.00932642487046631
+trayectorias_que_salen_del_rango_z: 20
+cuadros_enc_cerca: 1003
+cuadros_enc_sep: 2935
+cuadros_gt: 19120

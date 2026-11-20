@@ -1,0 +1,219 @@
+descripcion: 'Tracking 3D P3 fijo frente a A45 (resultados/resultados_tracking_p3.md). Los datos, las detecciones y los checkpoints no se versionan: se identifican por su SHA256.'
+generado: '2026-11-20 17:55:50'
+git_head: e9724dc90fea1ec2bafc082e051200347e45a35e
+entorno:
+  python: 3.11.16
+  numpy: 2.4.6
+  pandas: 3.0.5
+  scipy: 1.17.1
+  torch: 2.11.0+cu128
+  cuda: '12.8'
+  gpu: NVIDIA GeForce RTX 3060 Laptop GPU
+  nota: localizacion en GPU con fp16 (infer_p3.inferir); en CPU (fp32) las z cambian < 2.2 nm (resultados/modelo_final_p3.md)
+semillas:
+  conjuntos:
+    seleccion: 7
+    evaluacion: 8
+  par_a45_p2: 0
+  bootstrap: 20261129
+  n_boot: 2000
+  nota: 'cada secuencia: data.simulacion.generar_muestra(idx) con la semilla del conjunto (SeedSequence por video y componente; independiente del orden y de los procesos)'
+configuracion:
+  config_datos:
+    ruta: localizacion/corridas/hypatia_celula45fijo_b45_cerca_s0_20261118-075106/config.yaml
+    bytes: 2178
+    sha256: db8ea896b991d2db2fa4e3daae093fe3ed878f15a53e158ffba210aec7990073
+  T: 50
+  D_um2_s:
+  - 0.02
+  - 0.2
+  n_emisores: 4 + idx % 9
+  conjuntos:
+    seleccion:
+      semilla: 7
+      n_base: 10
+    evaluacion:
+      semilla: 8
+      n_base: 25
+  paso_del_enlace: sqrt(2 D dt) con el D verdadero de cada secuencia
+checkpoints:
+  a45:
+    ruta: localizacion/corridas/hypatia_celula45fijo_b45_cerca_s0_20261118-075106/mejor.pt
+    bytes: 4790153
+    sha256: 9a78af5e195682e28a2be231202a9b70114c21a22bcf738f01d32de00a6fe94c
+  p2:
+    ruta: localizacion/corridas/hypatia_celula45fijo_p2_b45_cerca_s0_20261119-110826/mejor_reales.pt
+    bytes: 4910433
+    sha256: 16359119a16fd2ce5b1322bffb794a346aa9a1e92548aa7f359c035f89725aea
+codigo:
+- ruta: localizacion/tracking_3d.py
+  bytes: 11967
+  sha256: 721cc1476eae619680d97f74c32c28ebb72d06c38274bff417bc4568405600af
+- ruta: localizacion/infer_tracking_p3.py
+  bytes: 20301
+  sha256: 1f4892101a9c636dad9e382643dd5c326d92c37188478c79af7599d36680e8a1
+- ruta: localizacion/metricas_tracking.py
+  bytes: 10166
+  sha256: 09c84968b120034b04e90c08897d4e5145f2abaaef3501315d41edc4225b543f
+- ruta: localizacion/generar_secuencias_tracking.py
+  bytes: 7363
+  sha256: 652a8c74a8b0e2586dcb6581434743ce25dcaa5dddcc4903c5f5bda20fee5214
+- ruta: figuras/tracking_p3.py
+  bytes: 22454
+  sha256: 661404e787cfae9cd0f2606f410c6d37f80f43aa9c5bba25ec024211aed7e776
+- ruta: localizacion/infer_p3.py
+  bytes: 17896
+  sha256: ac5f65dc92ddb0d9529488504ec0e5083dbf74ec03dde94f4a538976cd3c1a30
+- ruta: localizacion/infer.py
+  bytes: 16329
+  sha256: 36f0e48530fee7d14400f3a931541ef8c8fafd1fa27ed3365d1d8f28f3e70e3c
+- ruta: localizacion/p3_precalcular.py
+  bytes: 9746
+  sha256: 29f80e8dfbc4687b606d1993a5a160ca191ef32d30cd7b14d8dc6ce29ef8a89b
+- ruta: localizacion/models/p3.py
+  bytes: 9379
+  sha256: de9f6d777efea6ceb2349deea5f6145909db6173b1592f7f8073c1bbf91a1970
+- ruta: localizacion/postproc.py
+  bytes: 7534
+  sha256: e7e6a4b9a44d4bbaa353d019d011f6a11d154a5f4465ad03341ff218440e8956
+- ruta: localizacion/metricas.py
+  bytes: 7129
+  sha256: ce6413ff92a7d38e04b2721d9d93a1cddf41e83f7318247e1c922ecccdb022f9
+- ruta: localizacion/data/simulacion.py
+  bytes: 23822
+  sha256: 7da7f5657a239d6ca25a9908587e21af33e86912bc106765574864248b5635b2
+- ruta: simulador_nuevo/simulador.py
+  bytes: 67714
+  sha256: 0ef93322533b466e1e47ba6ff27a22b2643e8a3f0056320399856e3a20b2a60d
+- ruta: geometria_espejo.py
+  bytes: 7904
+  sha256: 7d5a7c16d0f68e2293255d1191ca9ccefb9961d4c29388b27fd802177defbaca
+- ruta: geometria_celula.py
+  bytes: 6573
+  sha256: e35f95375d8ea1e3a30f481b9bad4966b4564bbba09dc869d733bf3bc0e739f9
+- ruta: tracking/enlace.py
+  bytes: 6282
+  sha256: b3dc527e90f286f1266b37cc057f315e447e4640db40626d924f69c730a8b45b
+- ruta: tracking/metricas.py
+  bytes: 8063
+  sha256: 17945e1df67dfa4db997c9c3b7e9f4ce427181b4fbca93f02a5a56aae0f1d693
+- ruta: tracking/reflejos.py
+  bytes: 3394
+  sha256: ef3dbb3c1201c5728ee85418f180a54554907336a9708012adc944d0152fad34
+- ruta: figuras/p2_union_detectores.py
+  bytes: 41174
+  sha256: 07ad4d091aade538af6a0e5ef77e92d3fa0fa14da2656a7b03d353f469a1580a
+- ruta: figuras/fusion_espejo.py
+  bytes: 52765
+  sha256: 1668369901e1a7878d9c91318d0ef85bc7ff7703e542305d92d1d91ecd6e5fdc
+datos:
+- ruta: localizacion/datos/tracking_p3/demo/config.json
+  bytes: 1686
+  sha256: 439fc9b36ad35cb3d3239f81b6fc40f69be59969761d6651841046ce6956b258
+- ruta: localizacion/datos/tracking_p3/demo/ground_truth_demo.csv
+  bytes: 119350
+  sha256: df26395e41f3de4ac5e8171c111210e529c9bbbbc0c433a2b71abb95842eb44d
+- ruta: localizacion/datos/tracking_p3/demo/origen.yaml
+  bytes: 73
+  sha256: 0b21cb9d2988ac690c2db86e09abbc3b4872eddb9e41363291c293efe8c10756
+- ruta: localizacion/datos/tracking_p3/demo/salida/detecciones_a45.csv
+  bytes: 44853
+  sha256: 14ba243ca560631aa535739ddbfee18a8fb4f4dec17aa8bc3fd73eb1f90ee1e5
+- ruta: localizacion/datos/tracking_p3/demo/salida/detecciones_p3.csv
+  bytes: 44834
+  sha256: b65bd6193642c68058fe6a27a80705be378d8b15e66351477c5991e863112d21
+- ruta: localizacion/datos/tracking_p3/demo/salida/tracking.yaml
+  bytes: 1887
+  sha256: e303ca9442b31e95cc2218871a518a9c955f9602799070cfb8683490a335197d
+- ruta: localizacion/datos/tracking_p3/demo/salida/tracks_a45.csv
+  bytes: 73528
+  sha256: 5e8f0ce0248a00f4ac2e0dd7816e83a11f53e12e9b7ce37a8135d64ad9c290e8
+- ruta: localizacion/datos/tracking_p3/demo/salida/tracks_p3.csv
+  bytes: 75282
+  sha256: 4767b3073e9d982381254d5426d7f06c0eb98667edc17dfa204b9186da890ab7
+- ruta: localizacion/datos/tracking_p3/demo/salida/tracks_resumen_a45.csv
+  bytes: 516
+  sha256: 0a2c0e7a64a9b65bbf5c0332171a1f2d560143d49ab714dd79ddbac02b5a11fd
+- ruta: localizacion/datos/tracking_p3/demo/salida/tracks_resumen_p3.csv
+  bytes: 516
+  sha256: 5084493704f7e04e3337b532c56198af1fe9a0709fc6a7b86d48c6a1b09e6d5a
+- ruta: localizacion/datos/tracking_p3/demo/secuencia_demo.tif
+  bytes: 930102
+  sha256: e48a0ccec3766467cd6e0f5eae7919ae9932c1dcd608bdfeafb90716b5054f84
+- ruta: localizacion/datos/tracking_p3/evaluacion/config_simulador.json
+  bytes: 1589
+  sha256: 92de625fc9afccf289dd18f7a72b696ba1872ad73eb452a653313fc68cdff30a
+- ruta: localizacion/datos/tracking_p3/evaluacion/detecciones_a45.csv
+  bytes: 1576344
+  sha256: decc34e5d3c1d5e302681738cb86f44d2b2b77a7d8695787dca9c0deb0a8825c
+- ruta: localizacion/datos/tracking_p3/evaluacion/detecciones_p3.csv
+  bytes: 1579855
+  sha256: e3254e7d7ad44600edb04bf58124ae569f2b3d257f1bce1c08bd40b84b47814f
+- ruta: localizacion/datos/tracking_p3/evaluacion/ground_truth.csv
+  bytes: 3832315
+  sha256: 286bf99ee258bc9cf8a32aa272365e76e82f42ab68992776b2e409c713993984
+- ruta: localizacion/datos/tracking_p3/evaluacion/localizacion.yaml
+  bytes: 17242
+  sha256: e31b8b6310f66433347ad14392fc420e8bf18d5567b3020aad8f759a1df12058
+- ruta: localizacion/datos/tracking_p3/evaluacion/muestras.csv
+  bytes: 11736
+  sha256: 9f6f5ff26a355d63050a596dec57dc4933cb8117b34d86be463290e3b5f93fe3
+- ruta: localizacion/datos/tracking_p3/evaluacion/secuencias.npy
+  bytes: 46080128
+  sha256: c8223810f5d08ea22d25ce6e2f3c8f36ec58e3044cd7846994523075ca2cfdf6
+- ruta: localizacion/datos/tracking_p3/seleccion/config_simulador.json
+  bytes: 1589
+  sha256: c591bf20140b6a73189fb5ee014139c5d11cc876d58cf24903d77e9158264213
+- ruta: localizacion/datos/tracking_p3/seleccion/detecciones_a45.csv
+  bytes: 622105
+  sha256: 7df4784a626437b5874129a680c97c62de3faa92d773028c9d19d3eb9b0c3401
+- ruta: localizacion/datos/tracking_p3/seleccion/detecciones_p3.csv
+  bytes: 623169
+  sha256: 7fd3b05e2697bffe5556bc6270b55a9a58e0168c8bad0a44b3b9b6edb31005fa
+- ruta: localizacion/datos/tracking_p3/seleccion/ground_truth.csv
+  bytes: 1509019
+  sha256: c4593cd7fc167836ba537077d2831974478fbf19958329ba48b5275a280c1bbc
+- ruta: localizacion/datos/tracking_p3/seleccion/localizacion.yaml
+  bytes: 7322
+  sha256: 59f0d8e56c59ef05431a2f70dd54684669abafac7d74fcc00f7dbd2a6f8dce12
+- ruta: localizacion/datos/tracking_p3/seleccion/muestras.csv
+  bytes: 5022
+  sha256: d8e82a36001a092f268e5bb00810e2edcb8771f578942bd3ec155ec1fe02d99d
+- ruta: localizacion/datos/tracking_p3/seleccion/secuencias.npy
+  bytes: 18432128
+  sha256: a90fd4c121a4e2fd05238f964cb7311cc4e3bd4693299988d5a58d2d849a4a0e
+tablas:
+- ruta: figuras/tracking_p3/fig_tracking_p3_metricas.pdf
+  bytes: 26928
+  sha256: 56a4a3172f5c05af1c282d65fbad16b45a9eb080c931efead5b51cd4b786bc31
+- ruta: figuras/tracking_p3/fig_tracking_p3_metricas.png
+  bytes: 147235
+  sha256: 741e0293de011f8e3c46c37d623de032ff7a5e895cbf57bd0bff1662ce9f46e3
+- ruta: figuras/tracking_p3/tracking_p3_contexto.yaml
+  bytes: 192
+  sha256: 18f8b743d97a38fb299810bafa6595936b112e859f72313be2dfc7b07e675a52
+- ruta: figuras/tracking_p3/tracking_p3_diferencias.csv
+  bytes: 11013
+  sha256: adde96d269917965f2bcea890c51004f9a6abef02b1552e85a68be9cb7c0e7f5
+- ruta: figuras/tracking_p3/tracking_p3_metricas.csv
+  bytes: 19958
+  sha256: f98bbfec6c56ffdeffd3a38bb21ee9fb689c9de21fc1465d4b03871a3f934405
+- ruta: figuras/tracking_p3/tracking_p3_parametros.yaml
+  bytes: 443
+  sha256: 749618f58d14b6f980c120a4729f17c02bf448ad54e3fad20ccf0c43487e416c
+- ruta: figuras/tracking_p3/tracking_p3_seleccion.csv
+  bytes: 89464
+  sha256: 16b2b5c7e9f9c2b063f6b8b9fe92d065190624f7856ac9cb45679e27e2a38c3d
+- ruta: figuras/tracking_p3/tracking_p3_sensibilidad_sigma.csv
+  bytes: 1217
+  sha256: dbba06015db95f136300b47e6c423b20e55aa4420ce68b60095638032f0f5480
+- ruta: figuras/tracking_p3/tracking_p3_sumas.csv
+  bytes: 49314
+  sha256: 4abdd064d55f975e5ccf65890e67f5983773802f16201b69cfeeee88a1781bd2
+comandos:
+- PY=~/miniforge3/envs/tesis/bin/python; LD=$HOME/miniforge3/envs/tesis/lib/libstdc++.so.6
+- '$PY localizacion/generar_secuencias_tracking.py --procesos 12      # = figuras/tracking_p3.py datos'
+- LD_PRELOAD=$LD $PY figuras/tracking_p3.py localizar --procesos 12
+- $PY figuras/tracking_p3.py seleccion analisis manifiesto
+- LD_PRELOAD=$LD $PY localizacion/infer_tracking_p3.py localizacion/datos/tracking_p3/demo/secuencia_demo.tif --modelos p3 a45 --D-um2-s 0.2 --sigma-loc-nm 15.449543872919822 15.713179415394443 71.98851187751418
+  --movimiento browniano --max-gap 10 --largo-min 8 --r-chi 4.59 --procesos 8 --salida localizacion/datos/tracking_p3/demo/salida
