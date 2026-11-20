@@ -1,0 +1,13 @@
+{
+  "n_boot": 2000,
+  "semilla_bootstrap": 20261119,
+  "unidad_remuestreo": "video_id (imagen)",
+  "n_imagenes": 2000,
+  "variabilidad_entre_semillas_nm": 1.500493289471649,
+  "margen_nm": 3.0,
+  "comun10": 8652,
+  "comun4_s0": 9533,
+  "comun4_s1": 9490,
+  "evaluables": 12968,
+  "segundos": 5.6
+}

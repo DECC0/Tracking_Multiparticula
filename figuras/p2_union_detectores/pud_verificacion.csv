@@ -1,0 +1,4 @@
+chequeo,pasa,detalle
+"V0 regresion, coordenadas y duplicados (pud_regresion.csv)",True,16 de 16
+V1 sistemas,True,s0: mismas detecciones de A45 en los 4 sistemas y referencias = p2_fusion_hibrida: True; sin reflejo = A45: True; s1: mismas detecciones de A45 en los 4 sistemas y referencias = p2_fusion_hibrida: True; sin reflejo = A45: True
+V2 entradas de solo lectura sin cambios (sha256),True,87 archivos; cambiados: ninguno

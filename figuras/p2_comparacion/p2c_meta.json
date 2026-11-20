@@ -1,0 +1,16 @@
+{
+ "n_boot": 2000,
+ "semilla_bootstrap": 20261123,
+ "unidad_remuestreo": "video_id (imagen)",
+ "localizacion": "2000 imagenes",
+ "reflejos": "imagenes 1000-1999 (0-999: calibracion del clasico)",
+ "detector_clasico": {
+  "r": 2,
+  "k": 4.5,
+  "exclusion_px": 2.0
+ },
+ "umbral_reflejos_P2": 0.4,
+ "r_xy_nm": 150.0,
+ "r_z_nm": 300.0,
+ "segundos": 13.0
+}

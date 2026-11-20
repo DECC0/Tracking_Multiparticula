@@ -1,0 +1,14 @@
+{
+ "n_boot": 2000,
+ "semilla_bootstrap": 20261125,
+ "unidad_remuestreo": "video_id (imagenes 1000-1999)",
+ "r_dup_a_priori_nm": 150.0,
+ "r_dup": "calibrado en 0-999 por semilla (pud_calibracion.csv)",
+ "detector_clasico": {
+  "r": 2,
+  "k": 4.5
+ },
+ "umbral_cabeza": 0.4,
+ "calibracion": "imagenes 0-999, por origen",
+ "segundos": 6.2
+}

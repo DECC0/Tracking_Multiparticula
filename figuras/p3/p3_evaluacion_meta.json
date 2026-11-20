@@ -1,0 +1,9 @@
+{
+ "corridas": [
+  "localizacion/corridas/p3_a45_s0_lam0.1_i0_20261120-015903",
+  "localizacion/corridas/p3_a45_s1_lam0.1_i0_20261120-023623"
+ ],
+ "imagenes": "1000-1999 de cada test",
+ "n_boot": 2000,
+ "semilla_bootstrap": 20261127
+}

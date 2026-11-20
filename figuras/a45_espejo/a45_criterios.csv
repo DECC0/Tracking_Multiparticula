@@ -1,0 +1,9 @@
+criterio,cumple,detalle
+"1 diagonal < 0 (RMSE z pareado), IC excluye 0 en ambas semillas y |media| > 2 x variabilidad entre semillas",False,"s0 +1.43 [-0.46, +3.15], s1 +2.93 [+1.15, +4.65] nm; media +2.18; variabilidad entre semillas 1.50 nm"
+"2 I(A45) < 0 (RMSE z pareado), IC excluye 0 en ambas semillas",False,"s0 +1.02 [-0.94, +2.81] nm; s1 +1.60 [-0.18, +3.40] nm"
+"3 interaccion < 0 (RMSE z, comun a las 4 celdas), IC excluye 0 en ambas semillas",True,"s0 -1.36 [-2.43, -0.27] nm; s1 -1.87 [-2.91, -0.83] nm"
+4 Jaccard no inferior en la diagonal (delta >= -0.01 en ambas semillas),True,"s0 -0.0078 [-0.0138, -0.0016]; s1 -0.0039 [-0.0102, +0.0026]"
+R diagonal dentro de +-3.00 nm (rechazo de H1: estimacion; equivalencia: IC entero),True,"media +2.18 [+0.57, +3.77] nm; IC dentro del margen: no"
+R interaccion dentro de +-3.00 nm (rechazo de H1: estimacion; equivalencia: IC entero),True,"media -1.62 [-2.42, -0.80] nm; IC dentro del margen: si"
+R I(A45) dentro de +-3.00 nm (rechazo de H1: estimacion; equivalencia: IC entero),True,"media +1.31 [-0.37, +2.98] nm; IC dentro del margen: si"
+R ganancia de la fusion D sobre A45 frente a la que tuvo sobre A,False,pendiente: la fusion D no se corrio

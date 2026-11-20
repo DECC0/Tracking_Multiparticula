@@ -1,0 +1,15 @@
+caso,prueba,n_nuevo,n_ref,identico_bit_a_bit,emparejadas,frac_emparejadas,dz_max_nm,dz_mediana_nm,dz_p99_nm,dxy_max_px,dconf_max,pasa,detalle
+sin reflejo: a45 vs evaluate.py (24 imagenes),,113.0,113.0,True,113.0,1.0,0.0,0.0,0.0,0.0,0.0,True,
+sin reflejo: fijo vs a45 (informativo),,113.0,113.0,True,113.0,1.0,0.0,0.0,0.0,0.0,0.0,True,
+invalida: beta NaN,,,,,,,,,,,,True,ValueError: dos.npy: geometria con valores no finitos
+invalida: beta = 90,,,,,,,,,,,,True,"ValueError: dos.npy: beta (angulo del espejo con el eje optico) fuera de (-90, 90): [90.]"
+invalida: beta = -120,,,,,,,,,,,,True,"ValueError: dos.npy: beta (angulo del espejo con el eje optico) fuera de (-90, 90): [-120.]"
+invalida: p0 infinito,,,,,,,,,,,,True,ValueError: dos.npy: geometria con valores no finitos
+invalida: sin geometria,,,,,,,,,,,,True,ValueError: dos.npy: falta la geometria del espejo (--beta --phi --p0 o --geometria)
+invalida: geometria incompleta,,,,,,,,,,,,True,"ValueError: --beta, --phi y --p0 van juntos"
+invalida: CSV con 3 filas para 2 imagenes,,,,,,,,,,,,True,ValueError: /home/decar/Proyecto de Grado/localizacion/datos/p3/eval/inferencia/tmpy2zh_6p1/geo3.csv: 3 filas para 2 imagenes de dos.npy (se espera 1 o 2)
+invalida: imagen con NaN,,,,,,,,,,,,True,ValueError: nan.npy: la imagen tiene valores no finitos
+invalida: arreglo sin imagenes,,,,,,,,,,,,True,"ValueError: vacio.npy: imagenes vacias o con forma invalida (0, 96, 96)"
+vacias (fijo): 0 ADU / offset / offset + ruido,,0.0,,,,,,,,,,True,"[0, 0, 0]"
+vacias (a45): 0 ADU / offset / offset + ruido,,0.0,,,,,,,,,,True,"[0, 0, 0]"
+"CPU vs GPU, fijo (24 imagenes; 37 s vs 2 s)",,102.0,102.0,False,102.0,1.0,2.2092819213867188,0.016832351684570312,0.14444351196289038,0.0005738298857566457,0.0020064115524291992,True,

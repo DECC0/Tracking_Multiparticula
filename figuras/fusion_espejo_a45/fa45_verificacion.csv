@@ -1,0 +1,19 @@
+chequeo,pasa,detalle
+E0 entradas protegidas sin cambios desde el manifiesto,True,52 archivos; cambiados: ninguno
+V0 beta = 45 en todo el test,True,"min 45.0, max 45.0"
+V1 triangulacion con el reflejo GT a 45 grados reproduce z,True,"max |z_tri - z| = 4.09e-12 nm, n = 13108"
+V4 A: la evaluacion local se reproduce,True,"TP 9735 (gt_eval 9735), RMSE z 79.353 (gt_eval 79.353)"
+V5 A: asociadas >= TP del cilindro,True,9954 >= 9735
+V6 A: un emisor por deteccion asociada (sin duplicados),True,9960 asociadas
+"V7 A: brazos recalculados = tablas de analisis (cobertura, incorrectos, RMSE)",True,"detector r = 2, k = 4.5, sigma_t = 21.5 nm"
+V8 A: CRLB ausente solo deja en NaN las columnas crlb_*,True,
+V4 A45_s0: la evaluacion local se reproduce,True,"TP 10333 (gt_eval 10333), RMSE z 73.819 (gt_eval 73.819)"
+V5 A45_s0: asociadas >= TP del cilindro,True,10549 >= 10333
+V6 A45_s0: un emisor por deteccion asociada (sin duplicados),True,10568 asociadas
+"V7 A45_s0: brazos recalculados = tablas de analisis (cobertura, incorrectos, RMSE)",True,"detector r = 2, k = 4.5, sigma_t = 21.6 nm"
+V8 A45_s0: CRLB ausente solo deja en NaN las columnas crlb_*,True,
+V4 A45_s1: la evaluacion local se reproduce,True,"TP 10339 (gt_eval 10339), RMSE z 74.328 (gt_eval 74.328)"
+V5 A45_s1: asociadas >= TP del cilindro,True,10564 >= 10339
+V6 A45_s1: un emisor por deteccion asociada (sin duplicados),True,10590 asociadas
+"V7 A45_s1: brazos recalculados = tablas de analisis (cobertura, incorrectos, RMSE)",True,"detector r = 2, k = 4.5, sigma_t = 21.4 nm"
+V8 A45_s1: CRLB ausente solo deja en NaN las columnas crlb_*,True,

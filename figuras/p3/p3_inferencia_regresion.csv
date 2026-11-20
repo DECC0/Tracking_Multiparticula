@@ -1,0 +1,9 @@
+prueba,n_nuevo,n_ref,identico_bit_a_bit,emparejadas,frac_emparejadas,dz_max_nm,dz_mediana_nm,dz_p99_nm,dxy_max_px,dconf_max,pasa,t_s
+val s0 a45 vs A45 guardado,10736,10736,True,10736,1.0,0.0,0.0,0.0,0.0,0.0,True,83
+val s0 fijo vs P3-fijo guardado,10748,10748,True,10748,1.0,0.0,0.0,0.0,0.0,0.0,True,290
+val s1 a45 vs A45 guardado,10810,10810,True,10810,1.0,0.0,0.0,0.0,0.0,0.0,True,138
+val s1 fijo vs P3-fijo guardado,10824,10824,True,10824,1.0,0.0,0.0,0.0,0.0,0.0,True,314
+"test4 s0 a45 (CLI, carpeta) vs guardado",10823,10823,True,10823,1.0,0.0,0.0,0.0,0.0,0.0,True,140
+"test4 s0 entrenado (CLI, carpeta) vs guardado",10846,10846,True,10846,1.0,0.0,0.0,0.0,0.0,0.0,True,263
+"test4 s1 a45 (CLI, carpeta) vs guardado",10873,10873,True,10873,1.0,0.0,0.0,0.0,0.0,0.0,True,113
+"test4 s1 entrenado (CLI, carpeta) vs guardado",10893,10893,True,10893,1.0,0.0,0.0,0.0,0.0,0.0,True,311

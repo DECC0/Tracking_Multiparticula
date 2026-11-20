@@ -1,0 +1,99 @@
+bloque,semilla,medida,valor,ic_lo,ic_hi
+origen ambos,0,n,2405.0,2405.0,2405.0
+origen ambos,0,frac correctas,0.9912681912681913,0.9870823633603238,0.9950417816398954
+origen ambos,0,frac reflejo visible,0.9758835758835759,0.9691738203794115,0.981818548831064
+origen ambos,0,rmse red,54.65684697622289,43.67122765099214,71.09508446234707
+origen ambos,0,rmse union,37.22949125688328,14.687739874667804,61.452840346072904
+origen ambos,0,"rmse union, correctas",14.096536010391503,13.276092819989614,14.966480937429896
+origen ambos,0,"rmse red, correctas",44.92063081276401,43.11391182781256,46.837994940141364
+origen p2,0,n,536.0,536.0,536.0
+origen p2,0,frac correctas,0.9925373134328358,0.9847886934837766,0.9982848075612678
+origen p2,0,frac reflejo visible,0.9514925373134329,0.9328607941451696,0.9693149439119189
+origen p2,0,rmse red,60.57832289426612,55.09512844236318,65.46513483810207
+origen p2,0,rmse union,21.930370968408983,20.239837846997606,23.75347617692635
+origen p2,0,"rmse union, correctas",21.282383957123812,19.702822385078907,23.009290101707265
+origen p2,0,"rmse red, correctas",60.73380236232727,55.15712531576698,65.63382571026487
+origen clasico,0,n,572.0,572.0,572.0
+origen clasico,0,frac correctas,0.9475524475524476,0.9290744140835944,0.9658119658119658
+origen clasico,0,frac reflejo visible,0.08391608391608392,0.061359090408265315,0.10771897479376963
+origen clasico,0,rmse red,89.73182354603948,82.0519414414261,96.91259904821307
+origen clasico,0,rmse union,52.49269213858666,45.539705327142144,60.338470063666165
+origen clasico,0,"rmse union, correctas",41.499669920356894,38.46425977425017,44.43425369635002
+origen clasico,0,"rmse red, correctas",87.8206528567361,80.69353255110758,94.5252364547416
+frente al hibrido,0,"union cubre, hibrido no: n",572.0,572.0,572.0
+frente al hibrido,0,"union cubre, hibrido no: frac correctas",0.9475524475524476,0.9290744140835944,0.9658119658119658
+frente al hibrido,0,"union cubre, hibrido no: rmse red",89.73182354603948,82.0519414414261,96.91259904821307
+frente al hibrido,0,"union cubre, hibrido no: rmse union",52.49269213858666,45.539705327142144,60.338470063666165
+frente al hibrido,0,"union cubre, hibrido no, origen clasico: n",572.0,572.0,572.0
+frente al hibrido,0,"union cubre, hibrido no, origen clasico: frac correctas",0.9475524475524476,0.9290744140835944,0.9658119658119658
+frente al hibrido,0,"union cubre, hibrido no, origen clasico: rmse red",89.73182354603948,82.0519414414261,96.91259904821307
+frente al hibrido,0,"union cubre, hibrido no, origen clasico: rmse union",52.49269213858666,45.539705327142144,60.338470063666165
+frente al hibrido,0,"hibrido cubre, union no: n",0.0,0.0,0.0
+frente al hibrido,0,"los dos cubren, z distinta: n",0.0,0.0,0.0
+incorrectas frente a hibrido,0,incorrectas nuevas: n,30.0,30.0,30.0
+incorrectas frente a hibrido,0,incorrectas corregidas o quitadas: n,0.0,0.0,0.0
+incorrectas frente a hibrido,0,"incorrectas nuevas, origen ambos: n",0.0,0.0,0.0
+incorrectas frente a hibrido,0,"incorrectas nuevas, origen p2: n",0.0,0.0,0.0
+incorrectas frente a hibrido,0,"incorrectas nuevas, origen clasico: n",30.0,30.0,30.0
+incorrectas frente a hibrido,0,incorrectas nuevas: rmse union,146.36614696197745,105.92690028205,190.5247577787848
+incorrectas frente a A45+Dcl,0,incorrectas nuevas: n,36.0,36.0,36.0
+incorrectas frente a A45+Dcl,0,incorrectas corregidas o quitadas: n,22.0,22.0,22.0
+incorrectas frente a A45+Dcl,0,"incorrectas nuevas, origen ambos: n",10.0,10.0,10.0
+incorrectas frente a A45+Dcl,0,"incorrectas nuevas, origen p2: n",4.0,4.0,4.0
+incorrectas frente a A45+Dcl,0,"incorrectas nuevas, origen clasico: n",22.0,22.0,22.0
+incorrectas frente a A45+Dcl,0,incorrectas nuevas: rmse union,115.47387086117482,81.09023940837585,158.88316901955062
+candidatos (1000-1999),0,origen ambos: n,2597.0,,
+candidatos (1000-1999),0,origen ambos: asociados a un reflejo GT,2595.0,,
+candidatos (1000-1999),0,origen p2: n,732.0,,
+candidatos (1000-1999),0,origen p2: asociados a un reflejo GT,721.0,,
+candidatos (1000-1999),0,origen clasico: n,1378.0,,
+candidatos (1000-1999),0,origen clasico: asociados a un reflejo GT,726.0,,
+origen ambos,1,n,2418.0,2418.0,2418.0
+origen ambos,1,frac correctas,0.9929693961952026,0.9893022514396652,0.9961439716445231
+origen ambos,1,frac reflejo visible,0.977253928866832,0.9705751043206404,0.9829976826061767
+origen ambos,1,rmse red,44.95837836066811,43.1289304323705,46.95301304093354
+origen ambos,1,rmse union,16.743756325944027,14.925044492482458,19.263993366050546
+origen ambos,1,"rmse union, correctas",14.665551425320519,13.840486558706836,15.54904539917847
+origen ambos,1,"rmse red, correctas",44.626926635022265,42.803967328570764,46.584874768526944
+origen p2,1,n,517.0,517.0,517.0
+origen p2,1,frac correctas,0.9903288201160542,0.9814114849107576,0.9980394071691177
+origen p2,1,frac reflejo visible,0.9709864603481625,0.9557189733289738,0.9845901458849435
+origen p2,1,rmse red,60.39115264913416,54.82210390842075,66.16997861015543
+origen p2,1,rmse union,26.615174014673418,20.312654553372766,35.08084224178127
+origen p2,1,"rmse union, correctas",21.707028665049773,19.915748739189787,23.57960770776695
+origen p2,1,"rmse red, correctas",60.164478340972785,54.644446853327494,66.11894873144433
+origen clasico,1,n,589.0,589.0,589.0
+origen clasico,1,frac correctas,0.9558573853989814,0.9379173024425715,0.9719506494984474
+origen clasico,1,frac reflejo visible,0.09847198641765705,0.07495629759777764,0.12379670204592663
+origen clasico,1,rmse red,91.42397575076257,84.55142187037364,97.87873377049745
+origen clasico,1,rmse union,54.331817778634274,46.79130677317324,62.4347399340315
+origen clasico,1,"rmse union, correctas",42.33982123850092,38.843252628152484,45.978122172332775
+origen clasico,1,"rmse red, correctas",89.4914675751373,82.73476059445373,95.8194592213902
+frente al hibrido,1,"union cubre, hibrido no: n",589.0,589.0,589.0
+frente al hibrido,1,"union cubre, hibrido no: frac correctas",0.9558573853989814,0.9379173024425715,0.9719506494984474
+frente al hibrido,1,"union cubre, hibrido no: rmse red",91.42397575076257,84.55142187037364,97.87873377049745
+frente al hibrido,1,"union cubre, hibrido no: rmse union",54.331817778634274,46.79130677317324,62.4347399340315
+frente al hibrido,1,"union cubre, hibrido no, origen clasico: n",589.0,589.0,589.0
+frente al hibrido,1,"union cubre, hibrido no, origen clasico: frac correctas",0.9558573853989814,0.9379173024425715,0.9719506494984474
+frente al hibrido,1,"union cubre, hibrido no, origen clasico: rmse red",91.42397575076257,84.55142187037364,97.87873377049745
+frente al hibrido,1,"union cubre, hibrido no, origen clasico: rmse union",54.331817778634274,46.79130677317324,62.4347399340315
+frente al hibrido,1,"hibrido cubre, union no: n",0.0,0.0,0.0
+frente al hibrido,1,"los dos cubren, z distinta: n",0.0,0.0,0.0
+incorrectas frente a hibrido,1,incorrectas nuevas: n,26.0,26.0,26.0
+incorrectas frente a hibrido,1,incorrectas corregidas o quitadas: n,0.0,0.0,0.0
+incorrectas frente a hibrido,1,"incorrectas nuevas, origen ambos: n",0.0,0.0,0.0
+incorrectas frente a hibrido,1,"incorrectas nuevas, origen p2: n",0.0,0.0,0.0
+incorrectas frente a hibrido,1,"incorrectas nuevas, origen clasico: n",26.0,26.0,26.0
+incorrectas frente a hibrido,1,incorrectas nuevas: rmse union,167.49610820184517,117.03280295667733,213.9036064617076
+incorrectas frente a A45+Dcl,1,incorrectas nuevas: n,31.0,31.0,31.0
+incorrectas frente a A45+Dcl,1,incorrectas corregidas o quitadas: n,16.0,16.0,16.0
+incorrectas frente a A45+Dcl,1,"incorrectas nuevas, origen ambos: n",7.0,7.0,7.0
+incorrectas frente a A45+Dcl,1,"incorrectas nuevas, origen p2: n",5.0,5.0,5.0
+incorrectas frente a A45+Dcl,1,"incorrectas nuevas, origen clasico: n",19.0,19.0,19.0
+incorrectas frente a A45+Dcl,1,incorrectas nuevas: rmse union,153.23202660172018,104.99499726557656,196.28695619444986
+candidatos (1000-1999),1,origen ambos: n,2590.0,,
+candidatos (1000-1999),1,origen ambos: asociados a un reflejo GT,2589.0,,
+candidatos (1000-1999),1,origen p2: n,686.0,,
+candidatos (1000-1999),1,origen p2: asociados a un reflejo GT,680.0,,
+candidatos (1000-1999),1,origen clasico: n,1379.0,,
+candidatos (1000-1999),1,origen clasico: asociados a un reflejo GT,744.0,,

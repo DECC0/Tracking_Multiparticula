@@ -1,0 +1,16 @@
+chequeo,pasa,detalle
+R1 s0: z por deteccion = detecciones_A45_s0.csv.gz (fusion_espejo_a45),True,"10823 detecciones; detector r = 2, k = 4.5; max |dz| 4.5e-13; cobertura y correccion identicas: True"
+"R2 s0: fusion_espejo_mismos.csv reproducido (cobertura, incorrectos, RMSE e IC)",True,"max |diferencia| 5.7e-14; D: cobertura 0.5326, incorrectos 0.0148, RMSE cob. 45.10 nm"
+R3 s0: fusion_espejo_globales.csv reproducido (A y D),True,max |diferencia| 3.6e-15; Jaccard A / D 0.7632 / 0.7630
+"C1 s0: misma red, mismo pred, misma geometria y mismo px en los dos detectores",True,"px = 98.48484848484848 nm; 10823 detecciones; geometria de muestras.csv (beta, phi, p0)"
+"C2 s0: pares correctos (0-999): mediana de (s', t') de la mancha - reflejo GT y de z_tri - z",True,"clasico n 3230: ds' +7.2, dt +0.2, e_tri -7.2 (sigma rob. 19.2) nm; P2ref n 3287: ds' +0.7, dt +0.2, e_tri -0.7 (sigma rob. 11.7) nm; a 45 grados e_tri ~ -ds'"
+"C3 s0: mismo reflejo GT en los dos detectores (0-999): diferencia de x, y",True,"n 2676; mediana dx -0.1 nm, dy -0.0 nm; dispersion robusta 12.7 / 12.1 nm"
+C4 s0: triangulacion con real y reflejo GT = z GT (convencion +z hacia el objetivo),True,"13066 emisores, max |z_tri - z| 4.1e-12 nm"
+R1 s1: z por deteccion = detecciones_A45_s1.csv.gz (fusion_espejo_a45),True,"10873 detecciones; detector r = 2, k = 4.5; max |dz| 4.5e-13; cobertura y correccion identicas: True"
+"R2 s1: fusion_espejo_mismos.csv reproducido (cobertura, incorrectos, RMSE e IC)",True,"max |diferencia| 2.8e-14; D: cobertura 0.5290, incorrectos 0.0119, RMSE cob. 31.29 nm"
+R3 s1: fusion_espejo_globales.csv reproducido (A y D),True,max |diferencia| 0.0e+00; Jaccard A / D 0.7639 / 0.7639
+"C1 s1: misma red, mismo pred, misma geometria y mismo px en los dos detectores",True,"px = 98.48484848484848 nm; 10873 detecciones; geometria de muestras.csv (beta, phi, p0)"
+"C2 s1: pares correctos (0-999): mediana de (s', t') de la mancha - reflejo GT y de z_tri - z",True,"clasico n 3217: ds' +7.1, dt +0.0, e_tri -7.1 (sigma rob. 19.2) nm; P2ref n 3239: ds' +0.5, dt -0.0, e_tri -0.5 (sigma rob. 11.7) nm; a 45 grados e_tri ~ -ds'"
+"C3 s1: mismo reflejo GT en los dos detectores (0-999): diferencia de x, y",True,"n 2660; mediana dx +0.2 nm, dy -0.5 nm; dispersion robusta 12.7 / 12.2 nm"
+C4 s1: triangulacion con real y reflejo GT = z GT (convencion +z hacia el objetivo),True,"13066 emisores, max |z_tri - z| 4.1e-12 nm"
+C5 convencion_z de los cuatro checkpoints,True,hacia_objetivo

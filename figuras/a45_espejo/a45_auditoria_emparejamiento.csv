@@ -1,0 +1,11 @@
+n_detectados,n_pred_emparejadas,todos_reconstruyen,dist_max_px,uno_a_uno,en_cilindro,tp_igual_evaluable,sin_conf_nan,red,semilla,img,gt_igual_test,protocolo,pasa
+10339,10339,True,1.4210854715202004e-14,True,True,True,True,A45,0,con,True,True,True
+10416,10416,True,1.4210854715202004e-14,True,True,True,True,A45,0,sin,True,True,True
+10351,10351,True,1.4210854715202004e-14,True,True,True,True,A45,1,con,True,True,True
+10383,10383,True,1.4210854715202004e-14,True,True,True,True,A45,1,sin,True,True,True
+10138,10138,True,1.4210854715202004e-14,True,True,True,True,A45_sin,0,con,True,True,True
+10367,10367,True,1.4210854715202004e-14,True,True,True,True,A45_sin,0,sin,True,True,True
+10124,10124,True,1.4210854715202004e-14,True,True,True,True,A45_sin,1,con,True,True,True
+10360,10360,True,1.4210854715202004e-14,True,True,True,True,A45_sin,1,sin,True,True,True
+9737,9737,True,1.4210854715202004e-14,True,True,True,True,A,0,con,True,True,True
+9706,9706,True,1.4210854715202004e-14,True,True,True,True,A,0,sin,True,True,True

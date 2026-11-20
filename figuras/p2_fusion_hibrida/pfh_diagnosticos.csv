@@ -1,0 +1,153 @@
+diagnostico,semilla,medida,valor,ic_lo,ic_hi
+"D1 triangulacion, correctos en los dos",0,n,2211.0,2211.0,2211.0
+"D1 triangulacion, correctos en los dos",0,rmse_tri clasico,25.79744992943695,24.427369192511996,27.200770816268587
+"D1 triangulacion, correctos en los dos",0,rmse_tri P2ref,14.213028836237017,13.390584214089884,15.071932532004126
+"D1 triangulacion, correctos en los dos",0,rmse_tri P2ref - clasico,-11.584421093199934,-12.92103241487633,-10.245890924043707
+"D1 triangulacion, correctos en los dos",0,sesgo_tri clasico,-7.485922793202282,-8.477752589166728,-6.46915941921302
+"D1 triangulacion, correctos en los dos",0,sesgo_tri P2ref,0.5980803237746539,0.050386061026142716,1.172173394208017
+"D1 triangulacion, correctos en los dos",0,rmse_D clasico,23.577185627289573,22.300293570801824,24.812171205421215
+"D1 triangulacion, correctos en los dos",0,rmse_D P2ref,13.294400566195355,12.558259300129926,14.092403241111958
+"D1 triangulacion, correctos en los dos",0,rmse_D P2ref - clasico,-10.282785061094218,-11.461343674821405,-9.06486884593815
+"D1 triangulacion, correctos en los dos",0,rmse_red,43.7980152118342,41.884662031296756,45.629445190988235
+"D1 triangulacion, correctos en los dos",0,sesgo_ds clasico,7.485922793202205,6.469159419212909,8.477752589166618
+"D1 triangulacion, correctos en los dos",0,sesgo_ds P2ref,-0.5980803237747326,-1.1721733942080843,-0.050386061026236016
+"D1 triangulacion, correctos en los dos",0,sigma_rob_tri clasico,15.15853660915605,,
+"D1 triangulacion, correctos en los dos",0,sigma_rob_tri P2ref,9.209385555168854,,
+"D1 triangulacion, correctos en los dos",0,mediana_abs_tri clasico,11.045136114548768,,
+"D1 triangulacion, correctos en los dos",0,mediana_abs_tri P2ref,6.186337042253285,,
+D2 cobertura: reflejo visible,0,cobertura A45+Dcl,0.6909365558912387,0.6714881982298428,0.7096211408738284
+D2 cobertura: reflejo visible,0,cobertura correcta A45+Dcl,0.683987915407855,0.6648255048308639,0.7030236324061817
+D2 cobertura: reflejo visible,0,cobertura corrGT A45+Dcl,0.7435045317220543,0.7254350994140353,0.7603362339767948
+D2 cobertura: reflejo visible,0,cobertura A45+P2ref+D,0.863141993957704,0.850107545765162,0.8755290509328694
+D2 cobertura: reflejo visible,0,cobertura correcta A45+P2ref+D,0.8583081570996979,0.8451247470871889,0.8711716056442255
+D2 cobertura: reflejo visible,0,cobertura corrGT A45+P2ref+D,0.9293051359516616,0.9197396963123644,0.9380795692491773
+D2 cobertura: reflejo visible,0,n,3310.0,3310.0,3310.0
+D2 cobertura: reflejo en el FOV no visible,0,cobertura A45+Dcl,0.25857519788918204,0.23836888526388653,0.27863700618665466
+D2 cobertura: reflejo en el FOV no visible,0,cobertura correcta A45+Dcl,0.24907651715039578,0.22808611208870316,0.2696648565287032
+D2 cobertura: reflejo en el FOV no visible,0,cobertura corrGT A45+Dcl,0.3266490765171504,0.30415143256804156,0.3489428308079673
+D2 cobertura: reflejo en el FOV no visible,0,cobertura A45+P2ref+D,0.04432717678100264,0.03489523237179487,0.05414046226901619
+D2 cobertura: reflejo en el FOV no visible,0,cobertura correcta A45+P2ref+D,0.0395778364116095,0.030567346375726764,0.048539655784884395
+D2 cobertura: reflejo en el FOV no visible,0,cobertura corrGT A45+P2ref+D,0.056464379947229554,0.04530960508847944,0.06801373228259519
+D2 cobertura: reflejo en el FOV no visible,0,n,1895.0,1895.0,1895.0
+D2 cobertura: reflejo fuera del FOV,0,cobertura A45+Dcl,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,0,cobertura correcta A45+Dcl,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,0,cobertura corrGT A45+Dcl,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,0,cobertura A45+P2ref+D,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,0,cobertura correcta A45+P2ref+D,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,0,cobertura corrGT A45+P2ref+D,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,0,n,9.0,9.0,9.0
+D2 cobertura: todas,0,cobertura A45+Dcl,0.5326045262754123,0.5172584551814063,0.5470446636503922
+D2 cobertura: todas,0,cobertura correcta A45+Dcl,0.5247410817031071,0.5093394303439082,0.5395853031227873
+D2 cobertura: todas,0,cobertura corrGT A45+Dcl,0.5907172995780591,0.5766055978468043,0.6046833081218749
+D2 cobertura: todas,0,cobertura A45+P2ref+D,0.5640583045646337,0.5442049767685361,0.5835648675453281
+D2 cobertura: todas,0,cobertura correcta A45+P2ref+D,0.5592635212888377,0.5395474082668786,0.5784392492404911
+D2 cobertura: todas,0,cobertura corrGT A45+P2ref+D,0.6104718066743383,0.5903556536152778,0.6302727787549585
+D2 cobertura: todas,0,n,5214.0,5214.0,5214.0
+D4 solo clasico (hibrido sin cobertura),0,n,532.0,,
+D4 solo clasico (hibrido sin cobertura),0,frac correctas,0.9718045112781954,,
+D4 solo clasico (hibrido sin cobertura),0,frac reflejo visible,0.18045112781954886,,
+D4 solo clasico (hibrido sin cobertura),0,rmse red,85.94560288548556,79.42467308047674,92.09062930042256
+D4 solo clasico (hibrido sin cobertura),0,rmse sistema que cubre,48.098128613028614,42.64249753183728,54.51282957438875
+D4 solo clasico (hibrido sin cobertura),0,"rmse sistema que cubre, correctas",40.89450529490348,38.0872845636257,43.760518529092614
+D4 solo clasico (hibrido sin cobertura),0,"rmse red, correctas",85.41056906423549,78.83579325455504,91.41438409527639
+D4 solo P2ref (clasico sin cobertura),0,n,696.0,,
+D4 solo P2ref (clasico sin cobertura),0,frac correctas,0.9913793103448276,,
+D4 solo P2ref (clasico sin cobertura),0,frac reflejo visible,0.9568965517241379,,
+D4 solo P2ref (clasico sin cobertura),0,rmse red,59.75118040956977,55.38359469144767,64.10854129256825
+D4 solo P2ref (clasico sin cobertura),0,rmse sistema que cubre,21.742378027504728,20.078995170106968,23.401423668574445
+D4 solo P2ref (clasico sin cobertura),0,"rmse sistema que cubre, correctas",20.862132824952972,19.36471492631234,22.37839864905019
+D4 solo P2ref (clasico sin cobertura),0,"rmse red, correctas",59.871487803292545,55.507029923137424,64.27400613939791
+D4 los dos,0,n,2245.0,,
+D4 los dos,0,frac correctas,0.9884187082405346,,
+D4 los dos,0,frac reflejo visible,0.9759465478841871,,
+D4 los dos,0,rmse red,54.49399707705422,42.74483605936618,71.51026662664003
+D4 los dos,0,rmse sistema que cubre,44.36199215934318,25.383450636372313,67.53521822531206
+D4 los dos,0,"rmse sistema que cubre, correctas",23.611386308024805,22.351577662976176,24.841330703796974
+D4 los dos,0,"rmse red, correctas",43.88605511073536,42.00777184067063,45.69591947336723
+D4 solo clasico (hibrido sin cobertura),0,frac correctas del clasico cuyo reflejo detecta P2ref (corrGT),0.10638297872340426,,
+D3 emisores que P2 + D pierde,0,"asociadas por A45, no por P2",264.0,,
+D3 emisores que P2 + D pierde,0,"asociadas por P2, no por A45",76.0,,
+D3 emisores que P2 + D pierde,0,de las perdidas: cubiertas por el hibrido,0.3333333333333333,,
+D3 emisores que P2 + D pierde,0,de las perdidas: correctas en el hibrido,0.32196969696969696,,
+D3 emisores que P2 + D pierde,0,de las perdidas: mediana SNR,4.958425385811333,,
+D3 emisores que P2 + D pierde,0,de las perdidas: mediana d_espejo,1482.2255508072953,,
+D3 emisores que P2 + D pierde,0,de las perdidas: frac z < -1875,0.4583333333333333,,
+D3 emisores que P2 + D pierde,0,de las perdidas: frac reflejo visible,0.42424242424242425,,
+D3 emisores que P2 + D pierde,0,de las perdidas: RMSE z hibrido,425.53148587255527,,
+D3 emisores que P2 + D pierde,0,de las perdidas: RMSE z A45,425.91937340865434,,
+"D1 triangulacion, correctos en los dos",1,n,2204.0,2204.0,2204.0
+"D1 triangulacion, correctos en los dos",1,rmse_tri clasico,26.393335246436706,24.945533157319854,27.820388688700668
+"D1 triangulacion, correctos en los dos",1,rmse_tri P2ref,14.613046931732473,13.675217239531788,15.651230946041515
+"D1 triangulacion, correctos en los dos",1,rmse_tri P2ref - clasico,-11.780288314704233,-13.240197181805836,-10.273301470870484
+"D1 triangulacion, correctos en los dos",1,sesgo_tri clasico,-7.809665164213415,-8.813401880067705,-6.777530833425419
+"D1 triangulacion, correctos en los dos",1,sesgo_tri P2ref,0.5755392641555308,0.01631491068932586,1.1383316996026378
+"D1 triangulacion, correctos en los dos",1,rmse_D clasico,24.318886953802878,23.00341045092463,25.603237191375595
+"D1 triangulacion, correctos en los dos",1,rmse_D P2ref,13.892159311049339,13.040631999656966,14.816145672681282
+"D1 triangulacion, correctos en los dos",1,rmse_D P2ref - clasico,-10.426727642753539,-11.697458164203208,-9.171824850363858
+"D1 triangulacion, correctos en los dos",1,rmse_red,43.107069984354524,41.18353911270333,45.12482745998005
+"D1 triangulacion, correctos en los dos",1,sesgo_ds clasico,7.809665164213338,6.777530833425357,8.813401880067639
+"D1 triangulacion, correctos en los dos",1,sesgo_ds P2ref,-0.5755392641556059,-1.1383316996026869,-0.0163149106894174
+"D1 triangulacion, correctos en los dos",1,sigma_rob_tri clasico,15.043995569647135,,
+"D1 triangulacion, correctos en los dos",1,sigma_rob_tri P2ref,9.3191536584435,,
+"D1 triangulacion, correctos en los dos",1,mediana_abs_tri clasico,11.048664456984966,,
+"D1 triangulacion, correctos en los dos",1,mediana_abs_tri P2ref,6.2756026655708865,,
+D2 cobertura: reflejo visible,1,cobertura A45+Dcl,0.6901960784313725,0.6712204737861202,0.7086861238082972
+D2 cobertura: reflejo visible,1,cobertura correcta A45+Dcl,0.6847662141779789,0.6656702535161634,0.7034157176503938
+D2 cobertura: reflejo visible,1,cobertura corrGT A45+Dcl,0.7435897435897436,0.7257004741889527,0.7600484252698472
+D2 cobertura: reflejo visible,1,cobertura A45+P2ref+D,0.8642533936651584,0.8519916316361178,0.8766286892139341
+D2 cobertura: reflejo visible,1,cobertura correcta A45+P2ref+D,0.8600301659125189,0.8473782280208211,0.8727765811325466
+D2 cobertura: reflejo visible,1,cobertura corrGT A45+P2ref+D,0.9215686274509803,0.9115662011035167,0.9307762678511524
+D2 cobertura: reflejo visible,1,n,3315.0,3315.0,3315.0
+D2 cobertura: reflejo en el FOV no visible,1,cobertura A45+Dcl,0.253125,0.23370963223010946,0.2725044053004832
+D2 cobertura: reflejo en el FOV no visible,1,cobertura correcta A45+Dcl,0.2453125,0.22502586410523154,0.2642492783852148
+D2 cobertura: reflejo en el FOV no visible,1,cobertura corrGT A45+Dcl,0.32916666666666666,0.3072596744354738,0.3514722176676057
+D2 cobertura: reflejo en el FOV no visible,1,cobertura A45+P2ref+D,0.036458333333333336,0.028198239371119854,0.045276954719538506
+D2 cobertura: reflejo en el FOV no visible,1,cobertura correcta A45+P2ref+D,0.03229166666666667,0.0243505035892033,0.04078522989288896
+D2 cobertura: reflejo en el FOV no visible,1,cobertura corrGT A45+P2ref+D,0.0484375,0.03868255102027244,0.05851351113152869
+D2 cobertura: reflejo en el FOV no visible,1,n,1920.0,1920.0,1920.0
+D2 cobertura: reflejo fuera del FOV,1,cobertura A45+Dcl,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,1,cobertura correcta A45+Dcl,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,1,cobertura corrGT A45+Dcl,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,1,cobertura A45+P2ref+D,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,1,cobertura correcta A45+P2ref+D,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,1,cobertura corrGT A45+P2ref+D,0.0,0.0,0.0
+D2 cobertura: reflejo fuera del FOV,1,n,9.0,9.0,9.0
+D2 cobertura: todas,1,cobertura A45+Dcl,0.5289855072463768,0.5141717495222212,0.5436306721238284
+D2 cobertura: todas,1,cobertura correcta A45+Dcl,0.5226926010678871,0.5076424589735872,0.5372601855112039
+D2 cobertura: todas,1,cobertura corrGT A45+Dcl,0.5905797101449275,0.576899082697158,0.6043863910572409
+D2 cobertura: todas,1,cobertura A45+P2ref+D,0.5596872616323417,0.5400481746304152,0.5789873158167285
+D2 cobertura: todas,1,cobertura correcta A45+P2ref+D,0.5554919908466819,0.5356862139723555,0.5746826503693473
+D2 cobertura: todas,1,cobertura corrGT A45+P2ref+D,0.6003051106025934,0.5799544842371961,0.6204017250348196
+D2 cobertura: todas,1,n,5244.0,5244.0,5244.0
+D4 solo clasico (hibrido sin cobertura),1,n,549.0,,
+D4 solo clasico (hibrido sin cobertura),1,frac correctas,0.9726775956284153,,
+D4 solo clasico (hibrido sin cobertura),1,frac reflejo visible,0.2058287795992714,,
+D4 solo clasico (hibrido sin cobertura),1,rmse red,87.98815975469626,81.73373657031527,94.0193531743025
+D4 solo clasico (hibrido sin cobertura),1,rmse sistema que cubre,45.661212431531325,40.76724757137735,52.165221107690186
+D4 solo clasico (hibrido sin cobertura),1,"rmse sistema que cubre, correctas",40.59044306190997,37.93533432950184,43.28320221115862
+D4 solo clasico (hibrido sin cobertura),1,"rmse red, correctas",88.03693965402111,81.77018757399672,94.12053042742863
+D4 solo P2ref (clasico sin cobertura),1,n,710.0,,
+D4 solo P2ref (clasico sin cobertura),1,frac correctas,0.9873239436619718,,
+D4 solo P2ref (clasico sin cobertura),1,frac reflejo visible,0.971830985915493,,
+D4 solo P2ref (clasico sin cobertura),1,rmse red,59.64365681279258,55.27449075532873,64.2360361340583
+D4 solo P2ref (clasico sin cobertura),1,rmse sistema que cubre,25.90993911897832,20.857384172804167,32.57590421277642
+D4 solo P2ref (clasico sin cobertura),1,"rmse sistema que cubre, correctas",21.25964238498605,19.661326517227423,22.78454097963576
+D4 solo P2ref (clasico sin cobertura),1,"rmse red, correctas",59.40884238047028,54.95364879415349,64.00867469413092
+D4 los dos,1,n,2225.0,,
+D4 los dos,1,frac correctas,0.9919101123595505,,
+D4 los dos,1,frac reflejo visible,0.9775280898876404,,
+D4 los dos,1,rmse red,43.69049973956654,41.77583896418292,45.737559782314065
+D4 los dos,1,rmse sistema que cubre,26.572665650693732,24.60277362046321,28.592322191485763
+D4 los dos,1,"rmse sistema que cubre, correctas",24.330230402503286,23.012147211211193,25.604113669574684
+D4 los dos,1,"rmse red, correctas",43.167081349612864,41.218493408947786,45.14260202312654
+D4 solo clasico (hibrido sin cobertura),1,frac correctas del clasico cuyo reflejo detecta P2ref (corrGT),0.09550561797752809,,
+D3 emisores que P2 + D pierde,1,"asociadas por A45, no por P2",237.0,,
+D3 emisores que P2 + D pierde,1,"asociadas por P2, no por A45",65.0,,
+D3 emisores que P2 + D pierde,1,de las perdidas: cubiertas por el hibrido,0.20675105485232068,,
+D3 emisores que P2 + D pierde,1,de las perdidas: correctas en el hibrido,0.20253164556962025,,
+D3 emisores que P2 + D pierde,1,de las perdidas: mediana SNR,3.2684378043922613,,
+D3 emisores que P2 + D pierde,1,de las perdidas: mediana d_espejo,2247.466184594159,,
+D3 emisores que P2 + D pierde,1,de las perdidas: frac z < -1875,0.1350210970464135,,
+D3 emisores que P2 + D pierde,1,de las perdidas: frac reflejo visible,0.2911392405063291,,
+D3 emisores que P2 + D pierde,1,de las perdidas: RMSE z hibrido,465.189900643531,,
+D3 emisores que P2 + D pierde,1,de las perdidas: RMSE z A45,467.0052489588847,,

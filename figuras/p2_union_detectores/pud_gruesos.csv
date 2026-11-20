@@ -1,0 +1,7 @@
+semilla,sistema,gruesos_A45,gruesos_cubiertos,gruesos_cubiertos_correctos,corregidos,mejorados_siguen_gruesos,sin_cambio,empeorados,nuevos_gruesos,gruesos_finales,no_gruesos_empeorados_mas_50nm,no_gruesos_mejorados_mas_50nm,gruesos_sin_reflejo_visible_frac,gruesos_no_cubiertos
+0,A45+Dcl,108,1,0,0,0,107,1,1,109,66,415,0.8425925925925926,107
+0,A45+P2ref+D,108,1,0,0,0,107,1,0,108,7,470,0.8425925925925926,107
+0,A45+union+D,108,3,1,1,0,105,2,1,108,25,630,0.8425925925925926,105
+1,A45+Dcl,115,1,1,1,0,114,0,1,115,62,424,0.8695652173913043,114
+1,A45+P2ref+D,115,0,0,0,0,115,0,1,116,13,471,0.8695652173913043,115
+1,A45+union+D,115,4,3,3,0,111,1,3,115,37,650,0.8695652173913043,111

@@ -1,0 +1,13 @@
+{
+  "n_boot": 2000,
+  "semilla_bootstrap": 20261120,
+  "unidad_remuestreo": "video_id (imagenes 1000-1999)",
+  "calibracion": "imagenes 0-999 de cada red",
+  "n_comunes": 4814,
+  "n_asociadas": {
+    "A": 4926,
+    "A45_s0": 5214,
+    "A45_s1": 5244
+  },
+  "segundos": 12.0
+}

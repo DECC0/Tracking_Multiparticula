@@ -1,0 +1,17 @@
+chequeo,pasa,detalle
+R1 s0 A45+Dcl (fusion_espejo) = det_A45+Dcl_s0 de p2_fusion_hibrida y detecciones_A45 de fusion_espejo_a45,True,"10823 detecciones, max |dz| 4.5e-13"
+R2 s0 A45+Dcl: brazos_D con sigma_t por candidato (constante) = fusion_espejo.brazos,True,mismas asignaciones: True; max |dz| 0.0e+00; sigma_t 21.64 nm
+R1 s0 A45+P2ref+D (fusion_espejo) = det_A45+P2ref+D_s0 de p2_fusion_hibrida,True,"10823 detecciones, max |dz| 4.5e-13"
+R2 s0 A45+P2ref+D: brazos_D con sigma_t por candidato (constante) = fusion_espejo.brazos,True,mismas asignaciones: True; max |dz| 0.0e+00; sigma_t 13.69 nm
+C1 s0: conservacion de candidatos (cada deteccion de cada fuente aparece una vez),True,"P2 6757, clasico 8102 -> ambos 5332, solo P2 1425, solo clasico 2770"
+C2 s0: sin duplicados entre fuentes tras la union,True,"pares P2-clasico residuales a <= 175 nm: 0; reflejos GT con >= 2 candidatos a <= 150 nm (evaluacion, informativo): 17"
+C3 s0: radio de desduplicacion calibrado en 0-999 (minimo interior de la rejilla 25-300 nm),True,"r_dup = 175 nm: errores 43 (distintos fusionados 41, mismo sin fusionar 2, de 2735 pares); a 150 nm (a priori): 49; a 25 nm: 839; distancia P2-clasico de los pares: mediana 14.9 nm, p99 145.4 nm"
+C4 s0: posiciones de la union = las de su fuente; mismo px y geometria,True,px 98.4848 nm; posiciones identicas: True
+R1 s1 A45+Dcl (fusion_espejo) = det_A45+Dcl_s1 de p2_fusion_hibrida y detecciones_A45 de fusion_espejo_a45,True,"10873 detecciones, max |dz| 4.5e-13"
+R2 s1 A45+Dcl: brazos_D con sigma_t por candidato (constante) = fusion_espejo.brazos,True,mismas asignaciones: True; max |dz| 0.0e+00; sigma_t 21.42 nm
+R1 s1 A45+P2ref+D (fusion_espejo) = det_A45+P2ref+D_s1 de p2_fusion_hibrida,True,"10873 detecciones, max |dz| 4.5e-13"
+R2 s1 A45+P2ref+D: brazos_D con sigma_t por candidato (constante) = fusion_espejo.brazos,True,mismas asignaciones: True; max |dz| 0.0e+00; sigma_t 14.01 nm
+C1 s1: conservacion de candidatos (cada deteccion de cada fuente aparece una vez),True,"P2 6674, clasico 8087 -> ambos 5316, solo P2 1358, solo clasico 2771"
+C2 s1: sin duplicados entre fuentes tras la union,True,"pares P2-clasico residuales a <= 200 nm: 0; reflejos GT con >= 2 candidatos a <= 150 nm (evaluacion, informativo): 17"
+C3 s1: radio de desduplicacion calibrado en 0-999 (minimo interior de la rejilla 25-300 nm),True,"r_dup = 200 nm: errores 41 (distintos fusionados 41, mismo sin fusionar 0, de 2726 pares); a 150 nm (a priori): 49; a 25 nm: 824; distancia P2-clasico de los pares: mediana 15.1 nm, p99 150.8 nm"
+C4 s1: posiciones de la union = las de su fuente; mismo px y geometria,True,px 98.4848 nm; posiciones identicas: True

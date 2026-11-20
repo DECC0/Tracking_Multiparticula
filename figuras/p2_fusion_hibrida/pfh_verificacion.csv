@@ -1,0 +1,5 @@
+chequeo,pasa,detalle
+V0 regresion y coordenadas (pfh_regresion.csv),True,15 de 15
+V1 cada sistema usa los reales de su red sin cambios; D solo cambia z donde empareja,True,s0: reales identicos entre sistemas de la misma red: True; sin reflejo D = red: True; reales de P2 = predicciones.csv local (10418): True; s1: reales identicos entre sistemas de la misma red: True; sin reflejo D = red: True; reales de P2 = predicciones.csv local (10558): True
+V2 detector clasico elegido en 0-999 (por red),True,"A45+Dcl s0: r = 2, k = 4.5; P2+Dcl s0: r = 2, k = 4.5; A45+Dcl s1: r = 2, k = 4.5; P2+Dcl s1: r = 2, k = 4.5"
+V3 entradas de solo lectura sin cambios (sha256),True,67 archivos; cambiados: ninguno

@@ -1,0 +1,8 @@
+{
+ "n_boot": 2000,
+ "semilla_bootstrap": 20261124,
+ "unidad_remuestreo": "video_id (imagenes 1000-1999)",
+ "calibracion": "imagenes 0-999 por sistema",
+ "umbral_cabeza": 0.4,
+ "segundos": 9.9
+}

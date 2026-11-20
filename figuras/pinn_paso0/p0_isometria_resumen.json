@@ -1,0 +1,10 @@
+{
+  "casos": 400,
+  "M_igual_a_geometria_espejo_max_nm": 3.637978807091713e-12,
+  "perdida_dif_rel_max": 3.3056461439382846e-15,
+  "gradiente_dif_abs_max": 9.663381206337363e-12,
+  "gradiente_max": 640.607277374022,
+  "pesada_dif_rel_max": 3.28195069711036e-15,
+  "pesada_grad_dif_max": 9.665662367708272e-16,
+  "Q_menos_W2_max": 3.110743908547219e-06
+}
