@@ -16,6 +16,7 @@ hypatia/logs/
 # simulador_nuevo/salida, en sus propios .gitignore)
 figuras/muestra_espejo/
 figuras/notebook/
+figuras/p3_notebook/*.html
 _archivo/salidas_raiz/
 
 # referencia de la regresion de simulador_psf (pequena, se versiona)
