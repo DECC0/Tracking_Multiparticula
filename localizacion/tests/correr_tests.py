@@ -31,6 +31,7 @@ MODULOS = [
     "test_reflejos",
     "test_p3",
     "test_regresion_celula",
+    "test_tracking_3d",
 ]
 
 
