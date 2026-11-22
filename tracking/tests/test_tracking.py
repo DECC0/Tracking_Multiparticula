@@ -249,6 +249,56 @@ def test_isbi_por_pista():
     assert s == isbi(X, Y, 50.0)
 
 
+
+def _gauss(H, W, x, y, A, s=1.3):
+    Y, X = np.mgrid[0:H, 0:W].astype(float)
+    return A * np.exp(-((X - x) ** 2 + (Y - y) ** 2) / (2 * s * s))
+
+
+def test_seguimiento_clasico_centro_de_luz():
+    """El centroide de todo el nucleo de un patron de dos lobulos simetricos es su centro (no un lobulo),
+    y el seguimiento con ROI no salta a una mancha lejana mas brillante."""
+    from seguimiento_clasico import ParametrosClasico, centroide, seguir_real
+    H, W = 60, 64
+    T = 5
+    imgs = np.empty((T, H, W))
+    for t in range(T):
+        x, y = 20.0 + 0.3 * t, 30.0
+        imgs[t] = 10 + _gauss(H, W, x - 1.8, y - 1.0, 300) + _gauss(H, W, x + 1.8, y + 1.0, 300) + _gauss(H, W, 50, 10, 900)
+    x, y, f, b, n, ok = centroide(imgs[0], 21.0, 29.5, 6.0)
+    assert ok and abs(x - 20.0) < 0.05 and abs(y - 30.0) < 0.05 and abs(b - 10) < 0.5
+    r = seguir_real(imgs, 21.0, 31.0, ParametrosClasico(r_px=6.0))
+    assert r["aceptado"].all() and np.allclose(r["x"], 20.0 + 0.3 * np.arange(T), atol=0.05)
+
+
+def test_seguimiento_clasico_reflejo_y_z():
+    """Reflejo en la linea epipolar (no una mancha fuera de ella ni un fragmento del propio real) y z
+    triangulada = z verdadera con la geometria de geometria_espejo.py."""
+    import pandas as pd
+    from geometria_espejo import GeometriaEspejo
+    from seguimiento_clasico import ParametrosClasico, seguir_real, seguir_reflejo, z_triangulada
+    px, beta, phi = 98.48, 45.0, 0.0
+    p0 = np.array([10.0 * px, 32.0 * px, 0.0])
+    g = GeometriaEspejo(beta, phi, p0, -3000.0, 3000.0)
+    H, W, T = 64, 70, 4
+    reales = [p0 + [38 * px + 50 * t, 2 * px, -600.0 + 100 * t] for t in range(T)]
+    imgs, filas = np.empty((T, H, W)), []
+    for t, rr in enumerate(reales):
+        rf = g.reflejar_nm(rr)
+        xr, yr, xf, yf = rr[0] / px, rr[1] / px, rf[0] / px, rf[1] / px
+        imgs[t] = 5 + _gauss(H, W, xr, yr, 400) + _gauss(H, W, xf, yf, 250) + _gauss(H, W, xr - 3, yr + 0.3, 60)
+        filas += [dict(frame=t, x_px=xf, y_px=yf, fotones=2000.0, snr=20.0), dict(frame=t, x_px=xr - 3, y_px=yr + 0.3, fotones=900.0, snr=8.0),
+                  dict(frame=t, x_px=xf, y_px=yf + 15, fotones=5000.0, snr=30.0)]       # fuera de la epipolar
+    man = pd.DataFrame(filas)
+    p = ParametrosClasico(r_px=4.0)
+    re = seguir_real(imgs, reales[0][0] / px + 0.5, reales[0][1] / px, p)
+    rf = seguir_reflejo(imgs, re, man, phi, px, p)
+    assert rf["aceptado"].all()
+    xs = np.array([g.reflejar_nm(r)[0] / px for r in reales])
+    assert np.allclose(rf["x"], xs, atol=0.1)
+    z = z_triangulada(re, rf, beta, phi, p0[:2] / px, px)
+    assert np.allclose(z, [r[2] for r in reales], atol=30.0)
+
 if __name__ == "__main__":
     filtros = sys.argv[1:]
     n = 0

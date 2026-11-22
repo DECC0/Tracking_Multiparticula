@@ -40,6 +40,13 @@ Modo de tracking (--modo-tracking):
             --sigma-t-espejo-nm, --eps-reflejo. La evidencia del espejo usa las manchas del
             detector clasico (infer_p3.manchas_clasicas, las mismas para A45 y P3) y solo phi;
             con --detecciones-de se leen de manchas.csv de esa carpeta (o --manchas CSV).
+    single-object  UNA estructura luminosa que puede dar varias detecciones cercanas
+            (tracking_objeto.py): la asociacion del modo single con radio_ambiguedad = --r-grupo-px
+            (5 px) y el centro de luz de la imagen (seguimiento_clasico.centroide, --r-luz-px 6) sembrado
+            en el grupo de detecciones; reporta el centro de luz (no la posicion fisica del emisor),
+            cuantas detecciones agrupa, huecos si la region es ambigua o solapa el reflejo, y la z solo
+            como diagnostico (la de la deteccion elegida y el rango del grupo) mas la z triangulada
+            PROVISIONAL. Necesita las imagenes: las de la entrada o, con --detecciones-de, --imagenes TIF.
 
     PY=~/miniforge3/envs/tesis/bin/python; LD=$HOME/miniforge3/envs/tesis/lib/libstdc++.so.6
     LD_PRELOAD=$LD $PY localizacion/infer_tracking_p3.py video.tif --beta 45 --phi 0 --p0 10 48 \\
@@ -58,6 +65,9 @@ Modo de tracking (--modo-tracking):
    espejo_a / espejo_b (rasgos del espejo), cuadros_single_<m>.csv (una fila por cuadro: estado
    aceptado | ambiguo | sin_asignar | sin_detecciones, la deteccion del camino y su posterior),
    manchas.csv y el diagnostico por secuencia en tracking.yaml (single).
+   En modo single-object: cuadros_objeto_<m>.csv (una fila por cuadro: estado, centro de luz x_px, y_px,
+   n_grupo, det_ids, z de diagnostico, z triangulada provisional), detecciones_<m>.csv con grupo_objeto,
+   y tracks_<m>.csv con los centros de luz (z_um vacia: la z no se promedia).
 """
 import argparse
 import re
@@ -306,6 +316,27 @@ def enlazar_single(det, params, pixel_nm, dt_s, meta, manchas=None, roi=None):
     return out, diag
 
 
+def enlazar_objeto(det, params, pixel_nm, dt_s, meta, imagenes_e, manchas, p_obj, roi=None):
+    """{m: (detecciones con track_id y grupo_objeto, tracks de centros de luz, cuadros del objeto)}."""
+    import tracking_objeto as to
+    sec = meta["secuencias"]
+    n_cuadros = {s["secuencia"]: s["n_cuadros"] for s in sec}
+    dims = {s["secuencia"]: (s["H"], s["W"]) for s in sec}
+    geo = {s["secuencia"]: dict(beta=s["espejo_angulo_eje_deg"], phi=s["espejo_orientacion_deg"],
+                                p0=(s["espejo_punto_x_px"], s["espejo_punto_y_px"])) for s in sec}
+    out, diag = {}, {}
+    for m, d in det.items():
+        d2, ob, dg = to.rastrear_objeto_tabla(d, params, p_obj, pixel_nm, n_cuadros, dims, imagenes_e, manchas, geo, roi)
+        a = ob[ob.estado == "aceptado"]
+        tr = pd.DataFrame(dict(track_id=0, frame=a.frame, time_s=a.frame * dt_s if dt_s is not None else np.nan,
+                               x_um=a.x_px * pixel_nm / 1000.0, y_um=a.y_px * pixel_nm / 1000.0, z_um=np.nan,
+                               conf=np.nan, modelo=MODELOS[m]["etiqueta"], secuencia=a.secuencia, det_id=-1,
+                               x_px=a.x_px, y_px=a.y_px, z_nm=np.nan)).reset_index(drop=True)
+        out[m] = (d2, tr, ob)
+        diag[m] = dg
+    return out, diag
+
+
 def _git():
     try:
         r = subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
@@ -323,8 +354,9 @@ def guardar(salida, enlazados, params, meta, manchas=None):
         d.to_csv(salida / f"detecciones_{m}.csv", index=False)
         tr.to_csv(salida / f"tracks_{m}.csv", index=False)
         resumen_tracks(tr).to_csv(salida / f"tracks_resumen_{m}.csv", index=False)
-        if resto:                                                   # modo single
-            resto[0].to_csv(salida / f"cuadros_single_{m}.csv", index=False)
+        if resto:                                                   # modo single / single-object
+            nombre = "cuadros_objeto" if "n_grupo" in resto[0] else "cuadros_single"
+            resto[0].to_csv(salida / f"{nombre}_{m}.csv", index=False)
     if manchas is not None:
         manchas.to_csv(salida / "manchas.csv", index=False)
     meta = dict(meta, tracking=params.a_dict(), git=_git(),
@@ -358,7 +390,7 @@ def params_de_args(a, dt_s):
         paso = paso_desde_D(a.D_um2_s, dt_s)
     else:
         raise ValueError("falta el paso esperado entre cuadros: --D-um2-s (con dt) o --paso-nm")
-    if getattr(a, "modo_tracking", "multi") == "single":
+    if getattr(a, "modo_tracking", "multi") in ("single", "single-object"):
         from tracking_single import ParametrosSingle
         d = ParametrosSingle()
         return ParametrosSingle(sigma_loc_nm=tuple(a.sigma_loc_nm), paso_nm=paso, r_chi_xy=a.r_chi_xy,
@@ -389,7 +421,10 @@ def argumentos_enlace(p):
     from tracking_single import ParametrosSingle
     s = ParametrosSingle()
     h = p.add_argument_group("modo single (tracking_single.ParametrosSingle)")
-    h.add_argument("--modo-tracking", default="multi", choices=("multi", "single"))
+    h.add_argument("--modo-tracking", default="multi", choices=("multi", "single", "single-object"))
+    h.add_argument("--r-grupo-px", type=float, default=5.0, help="single-object: radio del grupo de detecciones [px]")
+    h.add_argument("--r-luz-px", type=float, default=6.0, help="single-object: radio del centro de luz [px]")
+    h.add_argument("--imagenes", default=None, help="single-object con --detecciones-de: el TIFF de la secuencia")
     h.add_argument("--umbral-posterior", type=float, default=s.umbral_posterior)
     h.add_argument("--radio-ambiguedad-nm", type=float, default=s.radio_ambiguedad_nm)
     h.add_argument("--r-chi-xy", type=float, default=s.r_chi_xy)
@@ -432,8 +467,11 @@ def main(argv=None):
         avisos.append(msg)
         print(msg, flush=True)
 
-    single = a.modo_tracking == "single"
+    objeto = a.modo_tracking == "single-object"
+    single = a.modo_tracking in ("single", "single-object")
     espejo = single and not a.sin_espejo
+    if a.imagenes and not (objeto and a.detecciones_de):
+        p.error("--imagenes solo con --modo-tracking single-object y --detecciones-de")
     manchas = None
     if a.manchas and not single:
         p.error("--manchas solo con --modo-tracking single")
@@ -458,6 +496,8 @@ def main(argv=None):
         if not a.entradas:
             p.error("faltan entradas")
         secs = leer_secuencias(a.entradas)
+        if objeto:
+            secs_img = secs
         r = localizar(secs, a.modelos, a.semilla, a.dispositivo, a.camara,
                       dict(beta=a.beta, phi=a.phi, p0=a.p0, geometria=a.geometria), a.batch, a.procesos,
                       a.amp, avisar, con_manchas=espejo)
@@ -469,7 +509,32 @@ def main(argv=None):
         raise ValueError(f"secuencias con dt distinto {dts}: procesarlas por separado o dar --dt-s")
     dt_s = dts.pop() if dts else None
     params = params_de_args(a, dt_s)
-    if single:
+    if objeto:
+        from data.simulacion import sim
+        if a.detecciones_de:
+            if not a.imagenes:
+                p.error("single-object con --detecciones-de necesita --imagenes TIF (centro de luz sobre la imagen)")
+            secs_img = leer_secuencias([a.imagenes])
+        imagenes_e = {}
+        for s in secs_img:
+            cfg_c = Path(a.camara) if a.camara else s["config_sim"]
+            if cfg_c is None or not Path(cfg_c).exists():
+                p.error(f"{s['nombre']}: single-object necesita la camara (config.json junto a la imagen o --camara)")
+            imagenes_e[s["nombre"]] = sim.adu_a_electrones(np.asarray(s["imagenes"], float), sim.cargar_config(cfg_c))
+        if set(imagenes_e) != {s["secuencia"] for s in meta["secuencias"]}:
+            p.error("las imagenes no corresponden a las secuencias de las detecciones")
+        import tracking_objeto as to
+        if espejo and manchas is None:
+            params.usar_espejo = False
+        p_obj = to.ParametrosObjeto(r_grupo_px=a.r_grupo_px, r_luz_px=a.r_luz_px)
+        roi = tuple(a.roi) if a.roi else None
+        enl, diag = enlazar_objeto(det, params, meta["pixel_nm"], dt_s, meta, imagenes_e, manchas, p_obj, roi)
+        meta.update(modo_tracking="single-object", single=dict(roi_px=list(roi) if roi else None, espejo=bool(params.usar_espejo),
+                                                               diagnostico=diag),
+                    objeto=dict(r_grupo_px=p_obj.r_grupo_px, r_luz_px=p_obj.r_luz_px, margen_reflejo_px=p_obj.margen_reflejo_px,
+                                nota="x, y = centro de luz (no la posicion fisica del emisor); z solo diagnostico; "
+                                     "z triangulada provisional"))
+    elif single:
         if espejo and manchas is None:
             params.usar_espejo = False
         roi = tuple(a.roi) if a.roi else None
@@ -485,7 +550,12 @@ def main(argv=None):
                 tiempo_s=round(time.time() - t0, 1))
     guardar(a.salida, enl, params, meta, manchas)
     for m, (d, tr, *resto) in enl.items():
-        if resto:
+        if resto and "n_grupo" in resto[0]:
+            e = resto[0].estado.value_counts()
+            print(f"{m} (single-object): {int(e.get('aceptado', 0))} cuadros con centro de luz, "
+                  + ", ".join(f"{int(v)} {k}" for k, v in e.items() if k != "aceptado")
+                  + f"; detecciones por grupo: {resto[0].n_grupo.dropna().value_counts().sort_index().to_dict()}")
+        elif resto:
             e = resto[0].estado.value_counts()
             print(f"{m} (single): {len(d)} detecciones, {int(e.get('aceptado', 0))} cuadros aceptados, "
                   f"{int(e.get('ambiguo', 0))} ambiguos, {int(e.get('sin_asignar', 0))} sin asignar, "

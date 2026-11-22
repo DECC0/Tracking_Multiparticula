@@ -33,6 +33,7 @@ MODULOS = [
     "test_regresion_celula",
     "test_tracking_3d",
     "test_tracking_single",
+    "test_tracking_objeto",
 ]
 
 
