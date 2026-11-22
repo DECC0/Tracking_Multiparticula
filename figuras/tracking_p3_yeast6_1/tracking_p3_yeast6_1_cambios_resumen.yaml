@@ -1,0 +1,22 @@
+pistas_principales:
+  cuadros_comunes: 51
+  mismo_lateral: 40
+  dz_rms_nm: 71.24636373241592
+  cambia_mas_de_100nm: 5
+  de_esos_mas_cerca_del_clasico: 5
+detecciones_todas:
+  pares: 815
+  frac_de_las_a45: 0.9565727699530516
+  dz_igual_0: 720
+  dz_rms_nm: 23.924047742886483
+  dz_p95_abs_nm: 1.3016986846923693
+  cambia_mas_de_100nm: 13
+  de_esos_mas_cerca_del_clasico: 8
+detecciones_sobre_el_real:
+  pares: 106
+  frac_de_las_a45: null
+  dz_igual_0: 81
+  dz_rms_nm: 32.937407602478785
+  dz_p95_abs_nm: 65.91241359710683
+  cambia_mas_de_100nm: 4
+  de_esos_mas_cerca_del_clasico: 3

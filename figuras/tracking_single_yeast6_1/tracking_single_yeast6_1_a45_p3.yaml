@@ -1,0 +1,19 @@
+cuadros_ambos_aceptados: 91
+misma_deteccion_lateral: 78
+distinta_deteccion: 13
+solo_a45: 1
+solo_p3: 0
+dz_p3_menos_a45_rms_nm: 22.991006115716672
+dz_igual_0: 61
+dz_mayor_100nm: 3
+multi_referencia:
+- modelo: a45
+  pistas: 35
+  largo_max: 69
+  principal_cobertura: 0.69
+  principal_frac_en_real: 0.6521739130434783
+- modelo: p3
+  pistas: 36
+  largo_max: 51
+  principal_cobertura: 0.51
+  principal_frac_en_real: 0.6078431372549019

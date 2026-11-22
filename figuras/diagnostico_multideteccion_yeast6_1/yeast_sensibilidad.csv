@@ -1,0 +1,8 @@
+cambio,media,frac_mas_de_1
+postproc radio_xy_vox = 3 (0.75 px),2.5714285714285716,0.8571428571428571
+postproc radio_xy_vox = 8 (2 px),2.5238095238095237,0.8571428571428571
+postproc radio_xy_vox = 12 (3 px),2.4761904761904763,0.8571428571428571
+linea del espejo corrida -15 px a lo largo de m,2.142857142857143,0.8095238095238095
+linea del espejo corrida +15 px a lo largo de m,2.761904761904762,0.9523809523809523
+"recorte de 64 px (filas 12-75, columnas 0-63)",2.7142857142857144,0.9523809523809523
+recorte de 128 px (16 px mas por lado),2.2857142857142856,0.7142857142857143
