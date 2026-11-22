@@ -29,6 +29,18 @@ Enlace (tracking_3d.ParametrosTracking): --sigma-loc-nm SX SY SZ, --paso-nm o --
 --r-chi, --max-gap, --movimiento browniano|velocidad_constante, --n-velocidad, --largo-min,
 --conf-min, --max-desp-xy-nm, --max-desp-z-nm.
 
+Modo de tracking (--modo-tracking):
+    multi   (por defecto) el tracking de multiples particulas de tracking_3d.py, sin cambios
+    single  UNA particula: tracking_single.py (asociacion global por Viterbi + forward-backward,
+            como mucho una posicion por cuadro, un unico track_id por secuencia y huecos en los
+            cuadros sin evidencia suficiente). Comparte --sigma-loc-nm, --paso-nm / --D-um2-s y
+            --max-gap (por defecto 30 en single); propios: --umbral-posterior,
+            --radio-ambiguedad-nm, --r-chi-xy, --p-det, --z-rango-nm, --roi X Y R (px, cuadro 0:
+            que particula seguir, no una trayectoria), --sin-z, --sin-brillo, --sin-espejo,
+            --sigma-t-espejo-nm, --eps-reflejo. La evidencia del espejo usa las manchas del
+            detector clasico (infer_p3.manchas_clasicas, las mismas para A45 y P3) y solo phi;
+            con --detecciones-de se leen de manchas.csv de esa carpeta (o --manchas CSV).
+
     PY=~/miniforge3/envs/tesis/bin/python; LD=$HOME/miniforge3/envs/tesis/lib/libstdc++.so.6
     LD_PRELOAD=$LD $PY localizacion/infer_tracking_p3.py video.tif --beta 45 --phi 0 --p0 10 48 \\
         --dt-s 0.1 --D-um2-s 0.2 --modelos p3 a45 --salida tracking_salida/
@@ -42,6 +54,10 @@ Enlace (tracking_3d.ParametrosTracking): --sigma-loc-nm SX SY SZ, --paso-nm o --
    <salida>/tracks_resumen_<m>.csv y <salida>/tracking.yaml (parametros, checkpoints con sha256,
                                   geometria, camara, dt, avisos)
    con m = p3 (modelo final, columna modelo = p3_fijo) o a45.
+   En modo single, ademas: detecciones_<m>.csv con posterior (probabilidad de ser el emisor) y
+   espejo_a / espejo_b (rasgos del espejo), cuadros_single_<m>.csv (una fila por cuadro: estado
+   aceptado | ambiguo | sin_asignar | sin_detecciones, la deteccion del camino y su posterior),
+   manchas.csv y el diagnostico por secuencia en tracking.yaml (single).
 """
 import argparse
 import re
@@ -60,11 +76,14 @@ RAIZ = AQUI.parent
 sys.path.insert(0, str(AQUI))
 from tracking_3d import ParametrosTracking, paso_desde_D, rastrear_tabla, tabla_tracks, resumen_tracks, MOVIMIENTOS  # noqa: E402
 
+MAX_GAP_SINGLE = 30
+
 MODELOS = {"p3": dict(modo="fijo", etiqueta="p3_fijo"), "a45": dict(modo="a45", etiqueta="a45")}
 COLUMNAS_DET = ["det_id", "secuencia", "frame", "x_px", "y_px", "z_nm", "conf"]
 ALIAS_GEO = {"beta": "espejo_angulo_eje_deg", "phi": "espejo_orientacion_deg", "p0x": "espejo_punto_x_px",
              "p0y": "espejo_punto_y_px"}
 COLUMNAS_GEOMETRIA = ["espejo_angulo_eje_deg", "espejo_orientacion_deg", "espejo_punto_x_px", "espejo_punto_y_px"]
+COLUMNAS_MANCHAS = ["secuencia", "frame", "x_px", "y_px", "amplitud", "sigma_px", "fondo", "fotones", "snr"]
 
 
 # ----------------------------------------------------------------------------
@@ -197,8 +216,10 @@ def geometria_secuencia(s, beta=None, phi=None, p0=None, geometria=None):
 # ----------------------------------------------------------------------------
 
 def localizar(secuencias, modelos, semilla=0, dispositivo="auto", camara=None, geo_kw=None, batch=None, procesos=1,
-              amp="fp16", avisar=print):
-    """{modelo: DataFrame COLUMNAS_DET} con infer_p3.inferir por secuencia, y la metadata."""
+              amp="fp16", avisar=print, con_manchas=False):
+    """{modelo: DataFrame COLUMNAS_DET} con infer_p3.inferir por secuencia, y la metadata. Con
+    con_manchas, tambien las manchas del detector clasico de cada cuadro (infer_p3.manchas_clasicas:
+    secuencia, frame, x_px, y_px, ..., fotones, snr), que usa el modo single como evidencia del espejo."""
     import infer_p3 as ip3
     from infer import camara_de
     from utils import elegir_dispositivo
@@ -206,6 +227,7 @@ def localizar(secuencias, modelos, semilla=0, dispositivo="auto", camara=None, g
     modos = [MODELOS[m]["modo"] for m in modelos]
     S = ip3.cargar_sistema(semilla, "fijo" if "fijo" in modos else "a45", dev)
     tablas = {m: [] for m in modelos}
+    manchas = []
     meta_sec, px = [], set()
     for s in secuencias:
         geo = geometria_secuencia(s, **(geo_kw or {}))
@@ -224,6 +246,11 @@ def localizar(secuencias, modelos, semilla=0, dispositivo="auto", camara=None, g
             d.insert(0, "frame", s["frame"][t])
             d.insert(0, "secuencia", s["nombre"])
             tablas[m].append(d)
+        if con_manchas:
+            mc = ip3.manchas_clasicas(s["imagenes"], cs, procesos)
+            mc.insert(0, "frame", s["frame"][mc.pop("video_id").to_numpy().astype(int)])
+            mc.insert(0, "secuencia", s["nombre"])
+            manchas.append(mc)
         meta_sec.append(dict(secuencia=s["nombre"], n_cuadros=int(len(s["imagenes"])), H=int(s["imagenes"].shape[1]),
                              W=int(s["imagenes"].shape[2]), dt_s=s.get("dt_s"),
                              camara=str(e["config_sim"]) if e["config_sim"] else "entrenamiento",
@@ -248,6 +275,8 @@ def localizar(secuencias, modelos, semilla=0, dispositivo="auto", camara=None, g
     meta = dict(semilla=semilla, dispositivo=str(dev), amp=amp, pixel_nm=px.pop() if px else None,
                 checkpoints={k: dict(ruta=str(v), sha256=ip3._sha(v)) for k, v in S["rutas"].items()},
                 p3=p3p, secuencias=meta_sec)
+    if con_manchas:
+        return det, meta, (pd.concat(manchas, ignore_index=True) if manchas else pd.DataFrame(columns=COLUMNAS_MANCHAS))
     return det, meta
 
 
@@ -261,6 +290,22 @@ def enlazar_modelos(det, params, pixel_nm, dt_s):
     return out
 
 
+def enlazar_single(det, params, pixel_nm, dt_s, meta, manchas=None, roi=None):
+    """{m: (detecciones con track_id y posterior, tracks, cuadros)} y {m: diag por secuencia}:
+    tracking_single.rastrear_single_tabla, el mismo para todos los modelos (y las mismas manchas)."""
+    import tracking_single as ts
+    sec = meta["secuencias"]
+    n_cuadros = {s["secuencia"]: s["n_cuadros"] for s in sec}
+    dims = {s["secuencia"]: (s["H"], s["W"]) for s in sec}
+    phi = {s["secuencia"]: s["espejo_orientacion_deg"] for s in sec}
+    out, diag = {}, {}
+    for m, d in det.items():
+        d2, cuadros, dg = ts.rastrear_single_tabla(d, params, pixel_nm, n_cuadros, dims, manchas, phi, roi)
+        out[m] = (d2, tabla_tracks(d2, pixel_nm, dt_s, MODELOS[m]["etiqueta"]), cuadros)
+        diag[m] = dg
+    return out, diag
+
+
 def _git():
     try:
         r = subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
@@ -271,16 +316,20 @@ def _git():
         return None
 
 
-def guardar(salida, enlazados, params, meta):
+def guardar(salida, enlazados, params, meta, manchas=None):
     salida = Path(salida)
     salida.mkdir(parents=True, exist_ok=True)
-    for m, (d, tr) in enlazados.items():
+    for m, (d, tr, *resto) in enlazados.items():
         d.to_csv(salida / f"detecciones_{m}.csv", index=False)
         tr.to_csv(salida / f"tracks_{m}.csv", index=False)
         resumen_tracks(tr).to_csv(salida / f"tracks_resumen_{m}.csv", index=False)
+        if resto:                                                   # modo single
+            resto[0].to_csv(salida / f"cuadros_single_{m}.csv", index=False)
+    if manchas is not None:
+        manchas.to_csv(salida / "manchas.csv", index=False)
     meta = dict(meta, tracking=params.a_dict(), git=_git(),
                 n=dict({m: dict(detecciones=len(d), enlazadas=int((d.track_id >= 0).sum()), pistas=int(tr.track_id.nunique()))
-                        for m, (d, tr) in enlazados.items()}))
+                        for m, (d, tr, *_) in enlazados.items()}))
     (salida / "tracking.yaml").write_text(yaml.safe_dump(_plano(meta), sort_keys=False, allow_unicode=True))
 
 
@@ -309,9 +358,18 @@ def params_de_args(a, dt_s):
         paso = paso_desde_D(a.D_um2_s, dt_s)
     else:
         raise ValueError("falta el paso esperado entre cuadros: --D-um2-s (con dt) o --paso-nm")
+    if getattr(a, "modo_tracking", "multi") == "single":
+        from tracking_single import ParametrosSingle
+        d = ParametrosSingle()
+        return ParametrosSingle(sigma_loc_nm=tuple(a.sigma_loc_nm), paso_nm=paso, r_chi_xy=a.r_chi_xy,
+                                max_gap=MAX_GAP_SINGLE if a.max_gap is None else a.max_gap, p_det=a.p_det,
+                                z_rango_nm=tuple(a.z_rango_nm) if a.z_rango_nm else d.z_rango_nm,
+                                umbral_posterior=a.umbral_posterior, radio_ambiguedad_nm=a.radio_ambiguedad_nm,
+                                usar_z=not a.sin_z, usar_brillo=not a.sin_brillo, usar_espejo=not a.sin_espejo,
+                                sigma_t_espejo_nm=a.sigma_t_espejo_nm, eps_reflejo=a.eps_reflejo)
     return ParametrosTracking(sigma_loc_nm=tuple(a.sigma_loc_nm), paso_nm=paso, r_chi=a.r_chi, max_desp_xy_nm=a.max_desp_xy_nm,
-                              max_desp_z_nm=a.max_desp_z_nm, max_gap=a.max_gap, movimiento=a.movimiento,
-                              n_velocidad=a.n_velocidad, conf_min=a.conf_min, largo_min=a.largo_min)
+                              max_desp_z_nm=a.max_desp_z_nm, max_gap=ParametrosTracking().max_gap if a.max_gap is None else a.max_gap,
+                              movimiento=a.movimiento, n_velocidad=a.n_velocidad, conf_min=a.conf_min, largo_min=a.largo_min)
 
 
 def argumentos_enlace(p):
@@ -321,13 +379,30 @@ def argumentos_enlace(p):
     g.add_argument("--paso-nm", type=float, default=None, help="rms por eje del paso entre cuadros [nm]")
     g.add_argument("--D-um2-s", type=float, default=None, help="D esperado [um^2/s] (paso = sqrt(2 D dt))")
     g.add_argument("--r-chi", type=float, default=d.r_chi)
-    g.add_argument("--max-gap", type=int, default=d.max_gap)
+    g.add_argument("--max-gap", type=int, default=None, help=f"multi: {d.max_gap} por defecto; single: {MAX_GAP_SINGLE}")
     g.add_argument("--movimiento", default=d.movimiento, choices=MOVIMIENTOS)
     g.add_argument("--n-velocidad", type=int, default=d.n_velocidad)
     g.add_argument("--largo-min", type=int, default=d.largo_min)
     g.add_argument("--conf-min", type=float, default=d.conf_min)
     g.add_argument("--max-desp-xy-nm", type=float, default=None)
     g.add_argument("--max-desp-z-nm", type=float, default=None)
+    from tracking_single import ParametrosSingle
+    s = ParametrosSingle()
+    h = p.add_argument_group("modo single (tracking_single.ParametrosSingle)")
+    h.add_argument("--modo-tracking", default="multi", choices=("multi", "single"))
+    h.add_argument("--umbral-posterior", type=float, default=s.umbral_posterior)
+    h.add_argument("--radio-ambiguedad-nm", type=float, default=s.radio_ambiguedad_nm)
+    h.add_argument("--r-chi-xy", type=float, default=s.r_chi_xy)
+    h.add_argument("--p-det", type=float, default=s.p_det, help="P_D del pase 1 (el pase 2 la estima)")
+    h.add_argument("--z-rango-nm", type=float, nargs=2, default=None, metavar=("ZMIN", "ZMAX"))
+    h.add_argument("--roi", type=float, nargs=3, default=None, metavar=("X", "Y", "R"),
+                   help="posicion aproximada [px] y radio [px] de la particula en el cuadro 0 (todas las secuencias)")
+    h.add_argument("--sin-z", action="store_true", help="asociacion solo lateral")
+    h.add_argument("--sin-brillo", action="store_true")
+    h.add_argument("--sin-espejo", action="store_true")
+    h.add_argument("--sigma-t-espejo-nm", type=float, default=s.sigma_t_espejo_nm)
+    h.add_argument("--eps-reflejo", type=float, default=s.eps_reflejo)
+    h.add_argument("--manchas", default=None, help="CSV de manchas clasicas (con --detecciones-de)")
 
 
 def main(argv=None):
@@ -357,34 +432,66 @@ def main(argv=None):
         avisos.append(msg)
         print(msg, flush=True)
 
+    single = a.modo_tracking == "single"
+    espejo = single and not a.sin_espejo
+    manchas = None
+    if a.manchas and not single:
+        p.error("--manchas solo con --modo-tracking single")
     if a.detecciones_de:
         if a.entradas:
             p.error("--detecciones-de no admite entradas")
         prev = Path(a.detecciones_de)
         meta = yaml.safe_load((prev / "tracking.yaml").read_text())
         det = {m: pd.read_csv(prev / f"detecciones_{m}.csv")[COLUMNAS_DET] for m in a.modelos}
-        meta = {k: v for k, v in meta.items() if k not in ("tracking", "n", "git", "avisos")}
+        meta = {k: v for k, v in meta.items() if k not in ("tracking", "n", "git", "avisos", "modo_tracking", "single")}
         meta["detecciones_de"] = str(prev)
+        if espejo:
+            ruta = Path(a.manchas) if a.manchas else prev / "manchas.csv"
+            if ruta.exists():
+                manchas = pd.read_csv(ruta)
+                meta["manchas_de"] = str(ruta)
+            else:
+                avisar(f"aviso: no hay {ruta}: modo single sin evidencia del espejo")
     else:
+        if a.manchas:
+            p.error("--manchas solo con --detecciones-de (si no, se calculan)")
         if not a.entradas:
             p.error("faltan entradas")
         secs = leer_secuencias(a.entradas)
-        det, meta = localizar(secs, a.modelos, a.semilla, a.dispositivo, a.camara,
-                              dict(beta=a.beta, phi=a.phi, p0=a.p0, geometria=a.geometria), a.batch, a.procesos,
-                              a.amp, avisar)
+        r = localizar(secs, a.modelos, a.semilla, a.dispositivo, a.camara,
+                      dict(beta=a.beta, phi=a.phi, p0=a.p0, geometria=a.geometria), a.batch, a.procesos,
+                      a.amp, avisar, con_manchas=espejo)
+        det, meta = r[0], r[1]
+        manchas = r[2] if espejo else None
         meta["entradas"] = [str(r) for r in a.entradas]
     dts = {s.get("dt_s") for s in meta["secuencias"]} if a.dt_s is None else {a.dt_s}
     if len(dts) > 1:
         raise ValueError(f"secuencias con dt distinto {dts}: procesarlas por separado o dar --dt-s")
     dt_s = dts.pop() if dts else None
     params = params_de_args(a, dt_s)
-    enl = enlazar_modelos(det, params, meta["pixel_nm"], dt_s)
+    if single:
+        if espejo and manchas is None:
+            params.usar_espejo = False
+        roi = tuple(a.roi) if a.roi else None
+        enl, diag = enlazar_single(det, params, meta["pixel_nm"], dt_s, meta, manchas, roi)
+        meta.update(modo_tracking="single", single=dict(roi_px=list(roi) if roi else None, espejo=bool(params.usar_espejo),
+                                                        diagnostico=diag))
+    else:
+        if a.roi or a.sin_z or a.sin_brillo or a.sin_espejo:
+            p.error("--roi / --sin-* solo con --modo-tracking single")
+        enl = enlazar_modelos(det, params, meta["pixel_nm"], dt_s)
     meta.update(dt_s=dt_s, modelos={m: MODELOS[m]["etiqueta"] for m in a.modelos}, avisos=avisos,
                 comando=" ".join(sys.argv if argv is None else ["infer_tracking_p3.py", *argv]),
                 tiempo_s=round(time.time() - t0, 1))
-    guardar(a.salida, enl, params, meta)
-    for m, (d, tr) in enl.items():
-        print(f"{m}: {len(d)} detecciones, {tr.track_id.nunique()} pistas -> {Path(a.salida) / f'tracks_{m}.csv'}")
+    guardar(a.salida, enl, params, meta, manchas)
+    for m, (d, tr, *resto) in enl.items():
+        if resto:
+            e = resto[0].estado.value_counts()
+            print(f"{m} (single): {len(d)} detecciones, {int(e.get('aceptado', 0))} cuadros aceptados, "
+                  f"{int(e.get('ambiguo', 0))} ambiguos, {int(e.get('sin_asignar', 0))} sin asignar, "
+                  f"{int(e.get('sin_detecciones', 0))} sin detecciones -> {Path(a.salida) / f'cuadros_single_{m}.csv'}")
+        else:
+            print(f"{m}: {len(d)} detecciones, {tr.track_id.nunique()} pistas -> {Path(a.salida) / f'tracks_{m}.csv'}")
     return enl
 
 

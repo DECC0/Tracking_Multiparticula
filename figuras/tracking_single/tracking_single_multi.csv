@@ -1,0 +1,5 @@
+perturbacion,modelo,pistas_por_secuencia,pistas_max,ids_por_particula,enlazadas,enlazadas_real,frac_enlazadas_que_son_el_real
+natural,a45,1.2625,4,1.2625,7399,7286,0.9847276659007974
+natural,p3,1.2125,4,1.2125,7385,7282,0.9860528097494922
+perturbado,a45,16.75,26,6.2,34041,6309,0.18533533092447343
+perturbado,p3,16.8125,26,6.2125,34067,6309,0.18519388264302697

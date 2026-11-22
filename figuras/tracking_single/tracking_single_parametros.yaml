@@ -1,0 +1,84 @@
+umbral_posterior: 0.9
+criterio: max cobertura con precision_id >= 0.95 (media A45/P3 x natural/perturbado)
+  en seleccion
+cumple_criterio: false
+parametros_single:
+  sigma_loc_nm:
+  - 15.449543872919822
+  - 15.713179415394443
+  - 71.98851187751418
+  paso_nm: sqrt(2 D dt), D de la secuencia
+  r_chi_xy: 4.29
+  max_gap: 30
+  p_det: 0.9
+  n_c_min: 0.05
+  z_rango_nm:
+  - -2500.0
+  - 2500.0
+  umbral_posterior: 0.9
+  radio_ambiguedad_nm: 250.0
+  usar_z: true
+  usar_brillo: true
+  usar_espejo: true
+  em: true
+  n_inicios: 4
+  roi_sigma_nm: null
+  eps_reflejo: 0.05
+  sigma_t_espejo_nm: 150.0
+  k_t_espejo: 3.0
+  L_min_espejo_nm: 200.0
+  L_max_espejo_nm: 9000.0
+  r_propia_px: 1.5
+  snr_min_manchas: 4.5
+parametros_multi:
+  movimiento: browniano
+  max_gap: 10
+  largo_min: 8
+  r_chi: 4.59
+  sigma_loc_nm:
+  - 15.449543872919822
+  - 15.713179415394443
+  - 71.98851187751418
+  criterio: beta ISBI medio (2 modelos x 2 D) en seleccion
+  sigma_loc_por_modelo:
+    a45:
+    - 15.382496702752944
+    - 15.699581939553346
+    - 79.92735111034428
+    p3:
+    - 15.515930936516796
+    - 15.72668962740537
+    - 63.111140630330105
+  paso: sqrt(2 D dt) con el D de cada secuencia
+  beta_criterio: 0.5485634724452662
+seleccion:
+  umbral_posterior:
+  - 0.0
+  - 0.3
+  - 0.5
+  - 0.7
+  - 0.9
+  cobertura:
+  - 0.8787499999999999
+  - 0.8787499999999999
+  - 0.878125
+  - 0.8755468750000001
+  - 0.86921875
+  precision_id:
+  - 0.9343957844190813
+  - 0.9345513408760873
+  - 0.9358625684251947
+  - 0.93896330583384
+  - 0.944136130512535
+  errores_100:
+  - 5.7265625
+  - 5.7109375
+  - 5.5703125
+  - 5.234375
+  - 4.65625
+  huecos_justificados:
+  - 0.8314606741573034
+  - 0.8314606741573034
+  - 0.8337078651685393
+  - 0.849438202247191
+  - 0.8707865168539326
