@@ -17,6 +17,9 @@ hypatia/logs/
 figuras/muestra_espejo/
 figuras/notebook/
 figuras/p3_notebook/*.html
+# HTML interactivos (~26 MB, con plotly.min.js): los regeneran figuras/tracking_interactivo.py --nombre ...,
+# figuras/tracking_single_yeast6_1.py y las celdas de las secciones 12-14 de visualizacion_modelo_physics_informed.ipynb
+figuras/tracking_interactivo/
 _archivo/salidas_raiz/
 
 # referencia de la regresion de simulador_psf (pequena, se versiona)
