@@ -1,0 +1,130 @@
+# S45 (Single Particle 3D), PILOTO EXPERIMENTAL: fine-tuning de A45 en escenas de UNA particula.
+# Base: la config exacta de la corrida A45 s0 (hypatia_celula45fijo_b45_cerca_s0_20261118-075106/config.yaml): misma PSF esferica
+# (amp 1.5 pi, anillos_hacia_objetivo true, recorte de pupila), optica, camara, geometria (beta 45 fijo), celula,
+# arquitectura, rejilla (target), perdida, normalizacion y postproc. Unicos cambios:
+#   datos.simulador.n_emisores_rango [1, 1]   un emisor real por escena (y su reflejo)
+#   datos.prob_sin_emisor 0.15                15 % de escenas sin emisor (falsos positivos); su propio flujo
+#   datos.ratio_reflejo_rango [0, 1]          reflejo visible, debil o sin luz (A45: [0.45, 1])
+#   datos.seed_train 12, seed_val 13          semillas nuevas (A45: 1 / 2; tests 3-6; tracking 7-11); test: 14
+#   entrenamiento: nombre, inicializar_desde (copia de A45 s0 mejor.pt), 20 epocas como maximo, lr 2e-4
+#     (A45 termino en 1.25e-4), paciencia_lr 2, parada_temprana 4, metricas_val true (recall / precision /
+#     RMSE de val en log.csv; la seleccion de mejor.pt sigue siendo la perdida de validacion)
+# El GT solo tiene el emisor real (los reflejos nunca son objetivo, como en A45).
+# Lanzamiento: bash hypatia/lanzar_s45.sh (ver resultados/resultados_s45.md).
+datos:
+  simulador:
+    mascara: esferica
+    H: 96
+    W: 96
+    n_emisores_rango:
+    - 1
+    - 1
+    z_rango_nm:
+    - -2500.0
+    - 2500.0
+    z_banco_nm:
+    - -7596.266658713868
+    - 3000.0
+    fotones_rango:
+    - 1000.0
+    - 30000.0
+    fondo_rango:
+    - 5.0
+    - 40.0
+    usar_espejo: true
+    angulo_espejo_eje_deg: 45.0
+    ratio_reflejo: 0.8
+    recorte_pupila_reflejo: true
+    recorte_pupila_real: true
+    usar_celula: true
+    diametro_celula_um: 5.0
+    altura_celula_nm: 0.0
+    anillos_hacia_objetivo: true
+  canales: 1
+  fotones_dispersion: 5.0
+  prob_rango_completo: 0.5
+  prob_fondo_uniforme: 0.2
+  read_noise_rango: null
+  normalizacion: robusta
+  escala_entrada: 100.0
+  n_train: 20000
+  n_val: 1000
+  seed_train: 12
+  seed_val: 13
+  renovar_por_epoca: true
+  espejo_angulo_eje_rango_deg: null
+  espejo_orientacion_aleatoria: true
+  espejo_punto_aleatorio: false
+  espejo_linea_rango_fov: null
+  canal_distancia_espejo: true
+  escala_distancia_px: null
+  max_reintentos_espejo: 20
+  ratio_reflejo_rango:
+  - 0.0
+  - 1.0
+  celula_diametro_rango_um:
+  - 4.0
+  - 6.0
+  celula_altura_rango_nm: null
+  celula_contacto_centrado: true
+  celula_desplazamiento_px: 10.0
+  psf_amp_esferica_rango: null
+  psf_astig_rango: null
+  psf_coma_rango: null
+  prob_sin_emisor: 0.15
+target:
+  upsampling: 4
+  dz_nm: 100.0
+  planos_margen: 2
+  sigma_xy_vox: 1.0
+  sigma_z_vox: 1.0
+  escala: 100.0
+modelo:
+  canales_base: 64
+  dilataciones:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  modo_upsampling: bilinear
+  capas_salida: 2
+  norm: batch
+  pendiente_leaky: 0.2
+  activacion_salida: hardtanh
+perdida:
+  terminos:
+    mse: 1.0
+    dice: 1.0
+  suavizado_dice: 1.0
+entrenamiento:
+  nombre: s45_single_b45_cerca
+  epocas: 20
+  batch: 8
+  acumulacion: 1
+  lr: 0.0002
+  weight_decay: 0.0001
+  amp: fp16
+  clip_grad: null
+  factor_lr: 0.5
+  paciencia_lr: 2
+  lr_min: 1.0e-05
+  parada_temprana: 4
+  workers: 8
+  dispositivo: auto
+  semilla: 0
+  log_cada: 50
+  checkpoint_cada: 0
+  metricas_val: true
+  datos_train: null
+  datos_val: null
+  carpeta_corridas: null
+  inicializar_desde: localizacion/corridas/hypatia_celula45fijo_b45_cerca_s0_20261118-075106/mejor.pt
+postproc:
+  umbral: 0.4
+  radio_xy_vox: 3
+  radio_z_planos: 3
+  radio_cm_xy_vox: 2
+  radio_cm_z_planos: 2
+  confianza: masa

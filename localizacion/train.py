@@ -46,7 +46,7 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-from config import agregar_argumentos, cargar_config, config_desde_args, a_dict, guardar_yaml
+from config import agregar_argumentos, cargar_config, config_desde_args, a_dict, guardar_yaml, desde_dict
 from data.dataset import DatasetSimulado, DatasetDisco, collate
 from data.simulacion import config_simulador
 from metricas import evaluar, resumen
@@ -192,6 +192,37 @@ def _imprimir(msg):
     print(msg, flush=True)                                       # sin buffer: el log se ve aunque stdout vaya a un archivo
 
 
+def _inicializar(modelo, cfg, rejilla, ruta, carpeta, dispositivo, log):
+    """Fine-tuning: copia el checkpoint a carpeta/inicializacion.pt (el original no se toca), registra su sha256 en
+    inicializacion.yaml y carga en el modelo solo sus pesos. Exige la misma arquitectura (carga estricta), los mismos
+    canales de entrada y la misma rejilla de salida (planos z y upsampling)."""
+    import hashlib
+    import json
+    import shutil
+    ruta = Path(ruta)
+    if not ruta.exists():
+        raise FileNotFoundError(f"entrenamiento.inicializar_desde: no existe {ruta}")
+    carpeta.mkdir(parents=True, exist_ok=True)
+    copia = carpeta / "inicializacion.pt"
+    shutil.copy2(ruta, copia)
+    sha = hashlib.sha256(copia.read_bytes()).hexdigest()
+    ck = cargar_checkpoint(copia, dispositivo)
+    cfg0 = a_dict(desde_dict(ck["config"]))                       # con los valores por defecto de campos posteriores
+    norm = lambda d: json.loads(json.dumps(d))                   # noqa: E731  (tuplas y listas iguales)
+    for sec in ("modelo", "target"):
+        a, b = norm(cfg0[sec]), norm(a_dict(cfg)[sec])
+        if a != b:
+            raise ValueError(f"inicializar_desde: la seccion {sec} difiere del checkpoint ({ruta}): {a} != {b}")
+    for campo in ("canales", "canal_distancia_espejo", "normalizacion", "escala_entrada", "escala_distancia_px"):
+        if cfg0["datos"].get(campo) != getattr(cfg.datos, campo):
+            raise ValueError(f"inicializar_desde: datos.{campo} difiere del checkpoint ({cfg0['datos'].get(campo)} != "
+                             f"{getattr(cfg.datos, campo)})")
+    modelo.load_state_dict(ck["modelo"], strict=True)
+    guardar_yaml(dict(origen=str(ruta.resolve()), sha256=sha, copia=copia.name, epoca_origen=ck.get("epoca"),
+                      nombre_origen=cfg0.get("entrenamiento", {}).get("nombre")), carpeta / "inicializacion.yaml")
+    log(f"pesos iniciales de {ruta} (sha256 {sha[:16]}..., copia en {copia})")
+
+
 def entrenar(cfg, carpeta, reanudar=False, log=_imprimir):
     """Entrena con cfg y escribe todo en carpeta. Con reanudar=True continua
     desde carpeta/ultimo.pt hasta cfg.entrenamiento.epocas. Devuelve log.csv."""
@@ -212,6 +243,8 @@ def entrenar(cfg, carpeta, reanudar=False, log=_imprimir):
     inicio, mejor_val, sin_mejorar, paso = 0, math.inf, 0, 0
     p2 = cfg.modelo.cabeza_reflejos
     mejor_val_reales = math.inf                                  # P2: criterio de mejor_reales.pt
+    if e.inicializar_desde and not reanudar:
+        _inicializar(modelo, cfg, rejilla, e.inicializar_desde, carpeta, dispositivo, log)
     if reanudar:
         ck = cargar_checkpoint(carpeta / "ultimo.pt", dispositivo)
         modelo.load_state_dict(ck["modelo"])

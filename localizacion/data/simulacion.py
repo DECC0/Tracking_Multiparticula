@@ -61,6 +61,7 @@ CLAVE_RNG_ESPEJO = 1001                 # spawn_key del flujo de la geometria de
 CLAVE_RNG_CELULA = 1002                 # spawn_key del flujo de la celula
 CLAVE_RNG_RATIO = 1003                  # spawn_key del flujo de ratio_reflejo (un uniforme por muestra)
 CLAVE_RNG_PSF = 1004                    # spawn_key del flujo de la pupila de la muestra (siempre 5 uniformes)
+CLAVE_RNG_VACIA = 1005                  # spawn_key del flujo de prob_sin_emisor (un uniforme, solo si > 0)
 DESFASE_REINTENTO = 2 ** 40             # video_id del simulador en el intento k: idx + k * DESFASE_REINTENTO
 CAMPOS_RESERVADOS = ("n_frames", "n_videos", "seed")
 COLUMNAS_GT = sim.COLUMNAS_GT + ["snr"]
@@ -278,6 +279,10 @@ def config_muestra(cfg_datos, cfg_sim, idx, intento=0):
         u = np.random.default_rng(np.random.SeedSequence(cfg_sim.seed, spawn_key=(idx, CLAVE_RNG_RATIO))).uniform()
         lo, hi = cfg_datos.ratio_reflejo_rango
         cambios["ratio_reflejo"] = float(lo + u * (hi - lo))
+    if cfg_datos.prob_sin_emisor > 0:                          # su propio flujo: no cambia los demas sorteos
+        u = np.random.default_rng(np.random.SeedSequence(cfg_sim.seed, spawn_key=(idx, CLAVE_RNG_VACIA))).uniform()
+        if u < cfg_datos.prob_sin_emisor:
+            cambios["n_emisores_rango"] = (0, 0)
     if cfg_datos.psf_aleatoria:                                # su propio flujo; no depende del intento
         cambios.update(pupila_muestra(cfg_datos, cfg_sim, idx))
     d = cfg_datos.fotones_dispersion

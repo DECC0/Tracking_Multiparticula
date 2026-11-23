@@ -63,6 +63,9 @@ class ConfigDatos:
 
     ratio_reflejo_rango: tuple = None       # ratio_reflejo uniforme en [min, max] por muestra (su propio flujo);
                                             # None -> el de datos.simulador. Requiere el espejo
+    prob_sin_emisor: float = 0.0            # probabilidad de que una muestra no tenga emisores (n = 0; su propio
+                                            # flujo, un uniforme por muestra, solo si > 0): escenas vacias para
+                                            # entrenar a no detectar. 0 -> las muestras de siempre, bit a bit
 
     # celula (requiere datos.simulador.usar_celula: true): sorteada por muestra con su propio flujo
     celula_diametro_rango_um: tuple = None  # diametro uniforme en [min, max]; None -> el de datos.simulador
@@ -147,6 +150,7 @@ class ConfigDatos:
         _exige(self.max_reintentos_espejo >= 0, "datos.max_reintentos_espejo debe ser >= 0")
         _exige(not self.usa_espejo or self.simulador.get("usar_espejo", False),
                "las opciones datos.espejo_* y canal_distancia_espejo requieren datos.simulador.usar_espejo: true")
+        _exige(0.0 <= self.prob_sin_emisor < 1.0, "datos.prob_sin_emisor debe estar en [0, 1)")
         if self.ratio_reflejo_rango is not None:
             lo, hi = self.ratio_reflejo_rango
             _exige(0 <= lo <= hi <= 1, "datos.ratio_reflejo_rango: se requiere 0 <= min <= max <= 1")
@@ -287,6 +291,10 @@ class ConfigEntrenamiento:
     datos_train: str = None             # carpeta de pregenerar.py; None -> on-the-fly
     datos_val: str = None
     carpeta_corridas: str = None        # None -> localizacion/corridas/; si no, relativa al directorio de trabajo
+    inicializar_desde: str = None       # checkpoint (.pt) cuyos pesos del modelo inicializan la corrida (fine-tuning;
+                                        # no el optimizador ni la epoca, eso es --reanudar). Se copia a la carpeta de la
+                                        # corrida (inicializacion.pt + inicializacion.yaml con su sha256); el original
+                                        # no se toca. Exige la misma arquitectura, rejilla y canales. None -> pesos nuevos
 
     def __post_init__(self):
         self.validar()

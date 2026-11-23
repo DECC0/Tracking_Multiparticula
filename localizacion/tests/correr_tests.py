@@ -34,6 +34,7 @@ MODULOS = [
     "test_tracking_3d",
     "test_tracking_single",
     "test_tracking_objeto",
+    "test_s45",
 ]
 
 
