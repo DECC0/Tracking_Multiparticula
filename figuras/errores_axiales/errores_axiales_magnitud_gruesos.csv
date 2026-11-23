@@ -1,0 +1,9 @@
+modelo,franja,tipo,n,con_max_secundario,hacia_arriba,sin_evidencia_p3,fotones_mediana
+a45,z < -2 um,moderado 300-600 nm,58,27,58,56,1544.0477058665892
+a45,z < -2 um,salto > 600 nm,17,12,17,16,1032.2338158590317
+a45,z >= -2 um,moderado 300-600 nm,69,4,39,60,1256.9386931398076
+a45,z >= -2 um,salto > 600 nm,29,9,23,23,1032.2338158590317
+p3,z < -2 um,moderado 300-600 nm,57,28,57,56,1032.2338158590317
+p3,z < -2 um,salto > 600 nm,17,12,17,16,1032.2338158590317
+p3,z >= -2 um,moderado 300-600 nm,61,5,34,60,1256.9386931398076
+p3,z >= -2 um,salto > 600 nm,29,9,23,23,1032.2338158590317

@@ -1,0 +1,226 @@
+== clases (cuadros evaluables, modo single, natural)
+clase   correcto  deteccion  asociacion  grueso: maximo secundario  grueso: sin alternativa en el volumen
+modelo                                                                                                   
+a45         7183        557           7                         52                                    121
+p3          7194        555           7                         54                                    110
+
+== clases por z, A45
+clase               correcto  deteccion  asociacion  grueso: maximo secundario  grueso: sin alternativa en el volumen
+gz                                                                                                                   
+(-2500.0, -2000.0]       403         36           0                         39                                     36
+(-2000.0, -1500.0]      1151         50           0                          7                                     16
+(-1500.0, -1000.0]      1368         79           1                          2                                     20
+(-1000.0, -500.0]       1266        108           4                          0                                     28
+(-500.0, 0.0]           1032         84           0                          0                                      2
+(0.0, 500.0]             731        122           0                          2                                     11
+(500.0, 1000.0]          515         48           0                          0                                      3
+(1000.0, 1500.0]         491         24           2                          1                                      4
+(1500.0, 2000.0]         162          4           0                          1                                      1
+(2000.0, 2500.0]          64          2           0                          0                                      0
+
+== clases por z, P3 fijo
+clase               correcto  deteccion  asociacion  grueso: maximo secundario  grueso: sin alternativa en el volumen
+gz                                                                                                                   
+(-2500.0, -2000.0]       404         36           0                         40                                     34
+(-2000.0, -1500.0]      1151         50           0                          7                                     16
+(-1500.0, -1000.0]      1368         79           1                          2                                     20
+(-1000.0, -500.0]       1273        108           3                          1                                     21
+(-500.0, 0.0]           1031         84           1                          0                                      2
+(0.0, 500.0]             733        120           0                          2                                     11
+(500.0, 1000.0]          516         48           0                          0                                      2
+(1000.0, 1500.0]         492         24           2                          1                                      3
+(1500.0, 2000.0]         162          4           0                          1                                      1
+(2000.0, 2500.0]          64          2           0                          0                                      0
+
+== errores gruesos por magnitud y franja
+                                        n  con_max_secundario  hacia_arriba  sin_evidencia_p3  fotones_mediana
+modelo franja     tipo                                                                                        
+a45    z < -2 um  moderado 300-600 nm  58                  27            58                56      1544.047706
+                  salto > 600 nm       17                  12            17                16      1032.233816
+       z >= -2 um moderado 300-600 nm  69                   4            39                60      1256.938693
+                  salto > 600 nm       29                   9            23                23      1032.233816
+p3     z < -2 um  moderado 300-600 nm  57                  28            57                56      1032.233816
+                  salto > 600 nm       17                  12            17                16      1032.233816
+       z >= -2 um moderado 300-600 nm  61                   5            34                60      1256.938693
+                  salto > 600 nm       29                   9            23                23      1032.233816
+
+== errores gruesos: evidencia de P3 en la columna del GT
+ev              evidencia en otra z  evidencia en z_GT, dentro de la ventana  evidencia en z_GT, fuera de la ventana  sin evidencia
+modelo reflejo                                                                                                                     
+a45    debil                      0                                        0                                       0             79
+       visible                    1                                        7                                      10             76
+p3     debil                      0                                        0                                       0             79
+       visible                    1                                        0                                       8             76
+
+== cuadros correctos: evidencia de P3 (fraccion)
+ev              evidencia en otra z  evidencia en z_GT, dentro de la ventana  evidencia en z_GT, fuera de la ventana  sin evidencia
+modelo reflejo                                                                                                                     
+a45    debil                  0.005                                    0.357                                   0.000          0.638
+       visible                0.002                                    0.805                                   0.001          0.191
+p3     debil                  0.005                                    0.357                                   0.000          0.638
+       visible                0.002                                    0.805                                   0.002          0.191
+
+== detecciones laterales por z y reflejo
+   modelo  reflejo             z_nm_gt    n  frac_grueso  sesgo_nm  mediana_abs_nm  rmse_cil_nm
+0     a45    debil  (-2500.0, -2000.0]  238        0.160   118.190         102.118      141.429
+1     a45    debil  (-2000.0, -1500.0]  587        0.029     5.923          34.760       76.161
+2     a45    debil  (-1500.0, -1000.0]  696        0.017    -1.113          28.687       67.645
+3     a45    debil   (-1000.0, -500.0]  651        0.018     5.250          26.788       76.029
+4     a45    debil       (-500.0, 0.0]  514        0.002    -3.270          25.902       57.248
+5     a45    debil        (0.0, 500.0]  373        0.016    -7.492          35.823       72.342
+6     a45    debil     (500.0, 1000.0]  262        0.004     4.250          19.583       48.231
+7     a45    debil    (1000.0, 1500.0]  251        0.016     2.072          50.729       77.516
+8     a45    debil    (1500.0, 2000.0]   83        0.012    -8.483          57.325       90.209
+9     a45    debil    (2000.0, 2500.0]   33        0.030    -5.612          35.276       50.590
+10    a45  visible  (-2500.0, -2000.0]  244        0.168   114.342         102.322      140.662
+11    a45  visible  (-2000.0, -1500.0]  595        0.024     8.592          33.827       80.134
+12    a45  visible  (-1500.0, -1000.0]  697        0.019    -4.151          27.188       72.431
+13    a45  visible   (-1000.0, -500.0]  652        0.032     5.432          28.637       78.165
+14    a45  visible       (-500.0, 0.0]  522        0.006    -2.472          27.551       61.849
+15    a45  visible        (0.0, 500.0]  373        0.024    -7.983          35.703       69.811
+16    a45  visible     (500.0, 1000.0]  257        0.008     7.480          19.665       52.287
+17    a45  visible    (1000.0, 1500.0]  249        0.008    -8.454          45.177       76.968
+18    a45  visible    (1500.0, 2000.0]   83        0.024   -11.558          47.958       67.224
+19    a45  visible    (2000.0, 2500.0]   32        0.000   -44.745          56.962       72.326
+20     p3    debil  (-2500.0, -2000.0]  238        0.160   118.190         100.537      141.773
+21     p3    debil  (-2000.0, -1500.0]  587        0.029     5.340          34.070       74.730
+22     p3    debil  (-1500.0, -1000.0]  696        0.017    -1.091          27.584       67.242
+23     p3    debil   (-1000.0, -500.0]  651        0.018     2.251          28.175       75.850
+24     p3    debil       (-500.0, 0.0]  514        0.002    -7.853          28.847       57.797
+25     p3    debil        (0.0, 500.0]  373        0.016    -9.411          33.174       72.103
+26     p3    debil     (500.0, 1000.0]  262        0.004    -7.959          32.606       53.841
+27     p3    debil    (1000.0, 1500.0]  251        0.016    -0.775          54.435       78.407
+28     p3    debil    (1500.0, 2000.0]   83        0.012    -8.483          57.325       90.209
+29     p3    debil    (2000.0, 2500.0]   33        0.030    -5.612          35.276       50.590
+30     p3  visible  (-2500.0, -2000.0]  244        0.164    74.680          63.910      119.552
+31     p3  visible  (-2000.0, -1500.0]  595        0.024     4.055          14.457       56.804
+32     p3  visible  (-1500.0, -1000.0]  697        0.019    -2.061          12.212       49.905
+33     p3  visible   (-1000.0, -500.0]  653        0.025     1.177          12.324       57.731
+34     p3  visible       (-500.0, 0.0]  522        0.006    -1.024          12.091       45.008
+35     p3  visible        (0.0, 500.0]  375        0.024    -3.630          18.753       49.424
+36     p3  visible     (500.0, 1000.0]  257        0.004     1.246           8.169       26.342
+37     p3  visible    (1000.0, 1500.0]  249        0.004    -7.983          25.541       48.808
+38     p3  visible    (1500.0, 2000.0]   83        0.024   -20.070          33.190       53.322
+39     p3  visible    (2000.0, 2500.0]   32        0.000   -44.745          56.962       69.966
+
+== fraccion gruesa por fotones y z < -2 um
+   modelo             photons  z_menor_-2um     n  frac_grueso
+0     a45    (1000.0, 1500.0]         False   587        0.167
+1     a45    (1000.0, 1500.0]          True    83        0.602
+2     a45    (1500.0, 2500.0]         False   519        0.029
+3     a45    (1500.0, 2500.0]          True   201        0.134
+4     a45    (2500.0, 4000.0]         False  1875        0.004
+5     a45    (2500.0, 4000.0]          True   128        0.016
+6     a45    (4000.0, 7000.0]         False   763        0.001
+7     a45    (4000.0, 7000.0]          True    36        0.000
+8     a45   (7000.0, 12000.0]         False  1592        0.000
+9     a45   (7000.0, 12000.0]          True     8        0.000
+10    a45  (12000.0, 30001.0]         False  1574        0.000
+11    a45  (12000.0, 30001.0]          True    26        0.000
+12     p3    (1000.0, 1500.0]         False   590        0.159
+13     p3    (1000.0, 1500.0]          True    83        0.602
+14     p3    (1500.0, 2500.0]         False   519        0.025
+15     p3    (1500.0, 2500.0]          True   201        0.129
+16     p3    (2500.0, 4000.0]         False  1875        0.003
+17     p3    (2500.0, 4000.0]          True   128        0.016
+18     p3    (4000.0, 7000.0]         False   763        0.001
+19     p3    (4000.0, 7000.0]          True    36        0.000
+20     p3   (7000.0, 12000.0]         False  1592        0.000
+21     p3   (7000.0, 12000.0]          True     8        0.000
+22     p3  (12000.0, 30001.0]         False  1574        0.000
+23     p3  (12000.0, 30001.0]          True    26        0.000
+
+== cuadros con deteccion del emisor (P3) por z y fotones
+photons             (0, 2000]  (2000, 30001]
+gz                                          
+(-2500.0, -2000.0]      0.718          0.988
+(-2000.0, -1500.0]      0.615          1.000
+(-1500.0, -1000.0]      0.665          1.000
+(-1000.0, -500.0]       0.684          1.000
+(-500.0, 0.0]           0.333          1.000
+(0.0, 500.0]            0.417          1.000
+(500.0, 1000.0]         0.680          1.000
+(1000.0, 1500.0]        0.911          1.000
+(1500.0, 2000.0]        0.857          1.000
+(2000.0, 2500.0]          NaN          0.970
+
+== distinguibilidad (dchi2)
+                conjunto imagen    n  mediana_dchi2_pred  frac_pred_mayor_25  mediana_dchi2_min_lejos  frac_min_lejos_menor_25
+0                 grueso    con  193              16.245               0.311                    6.848                    0.933
+1                 grueso   solo  193               6.861               0.093                    2.134                    0.995
+2                control    con  300               1.039               0.017                   96.017                    0.267
+3                control   solo  300               0.317               0.007                   26.821                    0.480
+4   grueso, z_GT < -2 um    con   76               9.546               0.145                    4.950                    1.000
+5   grueso, z_GT < -2 um   solo   76               5.234               0.026                    0.845                    1.000
+6  grueso, z_GT >= -2 um    con  117              22.617               0.419                   11.507                    0.889
+7  grueso, z_GT >= -2 um   solo  117               9.109               0.137                    4.081                    0.991
+
+== a igual informacion (z < -1.5 um)
+         franja                  dchi2    n  gruesos  p_grueso  ic_lo  ic_hi  fotones_mediana
+0       < −2 µm             (0.0, 3.0]   70       26     0.371  0.268  0.489         1032.234
+1       < −2 µm            (3.0, 10.0]  174       38     0.218  0.163  0.286         2055.862
+2       < −2 µm           (10.0, 30.0]  109       12     0.110  0.064  0.183         2055.862
+3       < −2 µm          (30.0, 100.0]   74        0     0.000  0.000  0.049         3046.765
+4       < −2 µm  (100.0, 1000000000.0]   51        0     0.000  0.000  0.070        23471.616
+5  −2 a −1.5 µm             (0.0, 3.0]   34       15     0.441  0.289  0.605         1032.234
+6  −2 a −1.5 µm            (3.0, 10.0]  142       11     0.077  0.044  0.133         3046.765
+7  −2 a −1.5 µm           (10.0, 30.0]  174        5     0.029  0.012  0.065         3046.765
+8  −2 a −1.5 µm          (30.0, 100.0]  180        0     0.000  0.000  0.021         3046.765
+9  −2 a −1.5 µm  (100.0, 1000000000.0]  644        0     0.000  0.000  0.006         9375.564
+
+== exceso de gruesos en z < -2 um a igual informacion
+observados_z_menor_2um                      76.0000
+esperados_con_tasas_de_menos2_a_menos1p5    47.4934
+exceso                                      28.5066
+exceso_frac_de_cuadros_evaluables            0.0036
+exceso_frac_de_gruesos                       0.1738
+
+== fiabilidad: fraccion gruesa por z predicha y confianza (P3)
+                               n  frac_grueso
+z_nm           conf                          
+(-2600, -2000] (0.4, 0.7]     29        0.103
+               (0.7, 1.0]    199        0.020
+               (1.0, 10.0]    71        0.000
+(-2000, -1500] (0.4, 0.7]     43        0.372
+               (0.7, 1.0]    147        0.156
+               (1.0, 10.0]  1142        0.026
+(-1500, 2600]  (0.4, 0.7]    109        0.394
+               (0.7, 1.0]    452        0.080
+               (1.0, 10.0]  5203        0.007
+
+== conciliacion de las RMSE z
+                                            comparacion                                               metrica   dif  ic_lo  ic_hi       a       b
+0        P3 − A45, modo single (cada uno su asociación)  RMSE z de los correctos en el plano (la del informe) -3.44  -6.27  -2.00  219.43  215.99
+1        P3 − A45, modo single (cada uno su asociación)                   RMSE z con |dz| ≤ 300 nm (cilindro) -9.59 -13.68  -6.03   76.33   66.74
+2        P3 − A45, modo single (cada uno su asociación)                                       mediana de |dz| -9.65 -12.95  -6.14   33.53   23.88
+3        P3 − A45, modo single (cada uno su asociación)                                fracción |dz| > 300 nm -0.00  -0.00  -0.00    0.02    0.02
+4                       P3 − A45, oráculo de asociación  RMSE z de los correctos en el plano (la del informe) -3.32  -6.03  -1.94  228.89  225.57
+5                       P3 − A45, oráculo de asociación                   RMSE z con |dz| ≤ 300 nm (cilindro) -9.65 -13.70  -5.90   76.42   66.77
+6                       P3 − A45, oráculo de asociación                                       mediana de |dz| -9.64 -13.15  -6.08   33.54   23.90
+7                       P3 − A45, oráculo de asociación                                fracción |dz| > 300 nm -0.00  -0.00  -0.00    0.02    0.02
+8   P3 − A45, asociación de A45 fija (solo cambia la z)  RMSE z de los correctos en el plano (la del informe) -2.29  -5.10  -0.82  219.43  217.14
+9   P3 − A45, asociación de A45 fija (solo cambia la z)                   RMSE z con |dz| ≤ 300 nm (cilindro) -9.45 -13.73  -5.83   76.33   66.88
+10  P3 − A45, asociación de A45 fija (solo cambia la z)                                       mediana de |dz| -9.76 -13.31  -6.19   33.53   23.76
+11  P3 − A45, asociación de A45 fija (solo cambia la z)                                fracción |dz| > 300 nm -0.00  -0.00  -0.00    0.02    0.02
+12                     A45: oráculo − single (no es P3)  RMSE z de los correctos en el plano (la del informe)  9.46   1.38  18.33  219.43  228.89
+13                     A45: oráculo − single (no es P3)                   RMSE z con |dz| ≤ 300 nm (cilindro)  0.09  -0.00   0.26   76.33   76.42
+14                     A45: oráculo − single (no es P3)                                       mediana de |dz|  0.01  -0.00   0.13   33.53   33.54
+15                     A45: oráculo − single (no es P3)                                fracción |dz| > 300 nm  0.00  -0.00   0.00    0.02    0.02
+16                      P3: oráculo − single (no es P3)  RMSE z de los correctos en el plano (la del informe)  9.58   1.25  18.80  215.99  225.57
+17                      P3: oráculo − single (no es P3)                   RMSE z con |dz| ≤ 300 nm (cilindro)  0.03  -0.00   0.06   66.74   66.77
+18                      P3: oráculo − single (no es P3)                                       mediana de |dz|  0.02  -0.01   0.08   23.88   23.90
+19                      P3: oráculo − single (no es P3)                                fracción |dz| > 300 nm  0.00  -0.00   0.00    0.02    0.02
+
+== emisores del simulador de A45 por z (test 4)
+z_nm
+(-2500.0, -2000.0]    0.0278
+(-2000.0, -1500.0]    0.0702
+(-1500.0, -1000.0]    0.1119
+(-1000.0, -500.0]     0.1383
+(-500.0, 0.0]         0.1494
+(0.0, 500.0]          0.1514
+(500.0, 1000.0]       0.1359
+(1000.0, 1500.0]      0.1141
+(1500.0, 2000.0]      0.0736
+(2000.0, 2500.0]      0.0274
+
